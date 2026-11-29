@@ -1,11 +1,15 @@
 package com.kelompok12.frontend.objects;
-import com.badlogic.gdx.graphics.Color;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.g2d.Animation;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.kelompok12.frontend.projectiles.Projectile;
 import com.kelompok12.frontend.projectiles.ProjectileType;
+import com.kelompok12.frontend.systems.AssetManager;
 import com.kelompok12.frontend.systems.ProjectileManager;
 
-public class Player extends GameObject{
+public class Player extends GameObject {
 
     private int hp = 100;
     private int maxHp = hp;
@@ -14,12 +18,14 @@ public class Player extends GameObject{
 
     private float lastX = 1f;
     private float lastY = 0f;
+    private String currentDir = "down";
 
-    private float shootCooldown = 0.25f; // jeda antar tembakannya dalam detik, 0.25f = 4 peluru/detik
+    private float shootCooldown = 0.25f;
     private float shootTimer = 0f;
 
     public Player(float x, float y) {
         super(x, y, 32f, 32f, 200f, Color.BLUE);
+        setSpriteSize(52f, 52f); // Proporsi 1:1 presisi dengan tile 360x364
     }
 
     @Override
@@ -31,17 +37,46 @@ public class Player extends GameObject{
 
     public void move(float dx, float dy) {
         if (dx != 0f || dy != 0f) {
-            lastX = Math.signum(dx);    //biar di shoot nanti lastx nya gak 0, jadi gak 0 x 400f
+            lastX = Math.signum(dx);
             lastY = Math.signum(dy);
+            updateDirection(dx, dy);
+            updateAnimationState(Gdx.graphics.getDeltaTime(), true);
+        } else {
+            updateAnimationState(Gdx.graphics.getDeltaTime(), false);
         }
 
         this.x += dx * this.speed;
         this.y += dy * this.speed;
     }
 
-    //soalnya tiap pencet nembak harus tau posisi target tembakan biar bisa gerak kesana
+    private void updateDirection(float dx, float dy) {
+        if (Math.abs(dx) >= Math.abs(dy)) {
+            currentDir = (dx > 0) ? "right" : "left";
+        } else {
+            currentDir = (dy > 0) ? "up" : "down";
+        }
+    }
+
+    public void updateAnimationState(float delta, boolean isMoving) {
+        AssetManager assets = AssetManager.getInstance();
+        if (isMoving) {
+            Animation<TextureRegion> anim = assets.getAnimation("player_" + currentDir);
+            if (anim != null) {
+                setAnimation(anim);
+                stateTime += delta;
+            }
+        } else {
+            setAnimation(null);
+            TextureRegion idle = assets.getTextureRegion("player_" + currentDir);
+            if (idle != null) {
+                setSprite(idle);
+            }
+            stateTime = 0f;
+        }
+    }
+
     public void shoot(ProjectileManager projectileManager, float targetX, float targetY) {
-        if (projectileManager == null || shootTimer > 0f) { //biar tembakannya di jeda
+        if (projectileManager == null || shootTimer > 0f) {
             return;
         }
 
@@ -64,62 +99,30 @@ public class Player extends GameObject{
         float vx = dirX * bulletSpeed;
         float vy = dirY * bulletSpeed;
 
-        float spawnX = centerX - 48f;
-        float spawnY = centerY - 24f;
+        float spawnX = centerX - 8f;
+        float spawnY = centerY - 8f;
 
         projectileManager.spawnPlayerProjectile(spawnX, spawnY, vx, vy, this.damage);
         shootTimer = shootCooldown;
     }
 
     public void takeDamage(int damage) {
-        if (damage > 0) {
-            this.hp -= damage;
-            if (this.hp <= 0) {
-                this.hp = 0;
-                destroy();
-            }
+        this.hp -= damage;
+        if (this.hp < 0) {
+            this.hp = 0;
         }
     }
 
     public boolean isAlive() {
-        if(this.hp > 0) {
-            return true;
-        } else {
-            return false;
-        }
+        return this.hp > 0;
     }
 
-    public int getHp() {
-        return hp;
-    }
-
-    public int getDamage() {
-        return damage;
-    }
-
-    public void setDamage(int damage) {
-        this.damage= damage;
-    }
-
-    public void setHp(int hp) {
-        this.hp = hp;
-    }
-
-    public int getExp() {
-        return exp;
-    }
-
-    public void setExp(int exp) {
-        this.exp = exp;
-        System.out.println("EXP sekarang: " + this.exp);
-    }
-
-    public float getShootCooldown() {
-        return shootCooldown;
-    }
-
-    public void setShootCooldown(float shootCooldown) {
-        this.shootCooldown = Math.max(0.05f, shootCooldown); // batas paling cepetnya 0.05 detik
-    }
-
+    public int getHp() { return hp; }
+    public void setHp(int hp) { this.hp = hp; }
+    public int getDamage() { return damage; }
+    public void setDamage(int damage) { this.damage = damage; }
+    public int getExp() { return exp; }
+    public void setExp(int exp) { this.exp = exp; }
+    public float getShootCooldown() { return shootCooldown; }
+    public void setShootCooldown(float shootCooldown) { this.shootCooldown = Math.max(0.05f, shootCooldown); }
 }

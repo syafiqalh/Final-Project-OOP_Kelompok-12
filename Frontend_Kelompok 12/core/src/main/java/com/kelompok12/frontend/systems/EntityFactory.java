@@ -12,7 +12,13 @@ import com.kelompok12.frontend.projectiles.ProjectileType;
 public class EntityFactory {
 
     public static Player createPlayer(float x, float y) {
-        return new Player(x, y);
+        Player player = new Player(x, y);
+        TextureRegion idleSprite = AssetManager.getInstance().getTextureRegion("player_down");
+        if (idleSprite != null) {
+            player.setSprite(idleSprite);
+        }
+        player.setSpriteSize(52f, 52f); // Proporsi 1:1 sesuai tile 360x364
+        return player;
     }
 
     public static Buzzer createBuzzer(float x, float y, Player target) {
