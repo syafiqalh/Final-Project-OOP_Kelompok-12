@@ -126,7 +126,7 @@ public class Main extends ApplicationAdapter {
             player.updateAnimationState(delta, false);
         }
 
-        if (player.isActive() && (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT) || Gdx.input.isKeyJustPressed(Input.Keys.SPACE))) {
+        if (player.isActive() && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
             new ShootCommand().execute(player, projectileManager);
         }
 

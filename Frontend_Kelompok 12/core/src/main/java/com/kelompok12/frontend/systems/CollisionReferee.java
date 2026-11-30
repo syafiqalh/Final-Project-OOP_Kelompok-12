@@ -110,6 +110,7 @@ public class CollisionReferee {
         if (player.getHitbox().overlaps(exp.getHitbox())) {
             player.setExp(player.getExp() + exp.getAmount());
             exp.destroy();
+            System.out.println("exp diambil");
             return true;
         }
         return false;

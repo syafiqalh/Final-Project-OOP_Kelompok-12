@@ -12,6 +12,7 @@ public class InputHandler {
 
     private final MoveCommand moveCommand = new MoveCommand(0f, 0f);
     private final ShootCommand shootCommand = new ShootCommand();
+    private final DashCommand dashCommand = new DashCommand();
     private final List<Command> activeCommands = new ArrayList<>();
 
     public List<Command> handleInput(float delta) {
@@ -41,6 +42,11 @@ public class InputHandler {
             float invSqrt2 = 0.70710678f;
             dx *= invSqrt2;
             dy *= invSqrt2;
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) || Gdx.input.isKeyJustPressed(Input.Keys.SHIFT_LEFT)) {
+            dashCommand.set(dx, dy);
+            activeCommands.add(dashCommand);
         }
 
         if (dx != 0f || dy != 0f) {
