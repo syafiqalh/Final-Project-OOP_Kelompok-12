@@ -23,6 +23,13 @@ public class Player extends GameObject {
     private float shootCooldown = 0.25f;
     private float shootTimer = 0f;
 
+    private float dashCooldown = 1.5f;
+    private float dashCooldownTimer = 0f;
+    private float dashDuration = 0.15f;
+    private float dashTimer = 0f;
+    private float dashSpeedMultiplier = 4f; // 200 * 4 = 800 px/s -> 120 px dalam 0.15s
+    private boolean isDashing = false;
+
     public Player(float x, float y) {
         super(x, y, 32f, 32f, 200f, Color.BLUE);
         setSpriteSize(52f, 52f); // Proporsi 1:1 presisi dengan tile 360x364
@@ -33,20 +40,54 @@ public class Player extends GameObject {
         if (shootTimer > 0f) {
             shootTimer -= delta;
         }
+        if (dashCooldownTimer > 0f) {
+            dashCooldownTimer -= delta;
+        }
+        if (isDashing) {
+            move(lastX * delta, lastY * delta, dashSpeedMultiplier);
+            dashTimer -= delta;
+            if (dashTimer <= 0f) {
+                isDashing = false;
+            }
+        }
     }
 
     public void move(float dx, float dy) {
+        if (isDashing) {
+            return;
+        }
+        move(dx, dy, 1f);
+    }
+
+    private void move(float dx, float dy, float speedMultiplier) {
         if (dx != 0f || dy != 0f) {
-            lastX = Math.signum(dx);
-            lastY = Math.signum(dy);
+            float length = (float) Math.hypot(dx, dy);
+            lastX = dx / length;
+            lastY = dy / length;
             updateDirection(dx, dy);
             updateAnimationState(Gdx.graphics.getDeltaTime(), true);
         } else {
             updateAnimationState(Gdx.graphics.getDeltaTime(), false);
         }
 
-        this.x += dx * this.speed;
-        this.y += dy * this.speed;
+        this.x += dx * this.speed * speedMultiplier;
+        this.y += dy * this.speed * speedMultiplier;
+    }
+
+    public void dash(float dx, float dy) {
+        if (isDashing || dashCooldownTimer > 0f) {
+            return;
+        }
+
+        if (dx != 0f || dy != 0f) {
+            float length = (float) Math.hypot(dx, dy);
+            lastX = dx / length;
+            lastY = dy / length;
+        }
+
+        isDashing = true;
+        dashTimer = dashDuration;
+        dashCooldownTimer = dashCooldown;
     }
 
     private void updateDirection(float dx, float dy) {
@@ -107,6 +148,9 @@ public class Player extends GameObject {
     }
 
     public void takeDamage(int damage) {
+        if (isDashing) {
+            return;
+        }
         this.hp -= damage;
         if (this.hp < 0) {
             this.hp = 0;
@@ -125,4 +169,6 @@ public class Player extends GameObject {
     public void setExp(int exp) { this.exp = exp; }
     public float getShootCooldown() { return shootCooldown; }
     public void setShootCooldown(float shootCooldown) { this.shootCooldown = Math.max(0.05f, shootCooldown); }
+    public boolean isDashing() { return isDashing; }
+    public float getDashCooldownTimer() { return dashCooldownTimer; }
 }
