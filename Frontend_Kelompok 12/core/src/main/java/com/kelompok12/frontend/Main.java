@@ -25,6 +25,7 @@ import com.kelompok12.frontend.systems.CollisionReferee;
 import com.kelompok12.frontend.systems.EntityFactory;
 import com.kelompok12.frontend.systems.ProjectileManager;
 import com.kelompok12.frontend.ui.GameHUD;
+import com.kelompok12.frontend.systems.AudioManager;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -97,6 +98,8 @@ public class Main extends ApplicationAdapter {
         } else {
             Gdx.input.setInputProcessor(null);
         }
+        AudioManager.getInstance().loadBgm("backsound", "backsound.mp3");
+        AudioManager.getInstance().playBgm("backsound");
     }
 
     @Override
@@ -225,5 +228,6 @@ public class Main extends ApplicationAdapter {
         if (mainMenuScreen != null) {
             mainMenuScreen.dispose();
         }
+        AudioManager.getInstance().dispose();
     }
 }
