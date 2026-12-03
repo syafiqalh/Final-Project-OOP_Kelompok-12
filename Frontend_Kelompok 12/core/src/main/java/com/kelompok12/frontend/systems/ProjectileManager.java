@@ -34,6 +34,7 @@ public class ProjectileManager {
             projectile.init(x, y, vx, vy, ProjectileType.ANTIDOTE, damage);
         }
         activePlayerProjectiles.add(projectile);
+        AudioManager.getInstance().playSfx("shoot");
         return projectile;
     }
 
