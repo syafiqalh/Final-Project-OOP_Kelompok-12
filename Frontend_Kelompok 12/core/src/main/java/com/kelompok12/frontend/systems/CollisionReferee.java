@@ -8,6 +8,7 @@ import com.kelompok12.frontend.objects.entities.Buzzer;
 import com.kelompok12.frontend.objects.entities.Enemy;
 import com.kelompok12.frontend.projectiles.Projectile;
 import com.kelompok12.frontend.projectiles.ProjectileType;
+import com.kelompok12.frontend.upgrades.UpgradeType;
 
 import java.util.List;
 
@@ -122,13 +123,21 @@ public class CollisionReferee {
     }
 
     public boolean handlePlayerEnemyCollision(Player player, Enemy enemy) {
+        if (player.hasUpgrade(UpgradeType.RAM_DASH) && enemy.getHitbox().overlaps(enemy.getHitbox()) && player.ram(enemy)) {
+            enemy.takeDamage(3 * player.getDamage());
+            if (!enemy.isAlive() && entities != null) {
+                entities.add(EntityFactory.createExp(enemy.getX() + 15, enemy.getY() + 15, 5));
+            }
+            AudioManager.getInstance().playSfx("hit");
+            return true;
+        }
 
         if (enemy instanceof Buzzer || enemy instanceof Satgas) {
             return false;
         }
 
         if (player.getHitbox().overlaps(enemy.getHitbox())) {
-            player.takeDamage(10);
+            player.takeDamage(1);
             return true;
         }
 
@@ -140,8 +149,8 @@ public class CollisionReferee {
 
         if (player.getHitbox().overlaps(exp.getHitbox())) {
             player.setExp(player.getExp() + exp.getAmount());
+            System.out.println("exp diambil: " + exp.getAmount());
             exp.destroy();
-            System.out.println("exp diambil");
             return true;
         }
         return false;

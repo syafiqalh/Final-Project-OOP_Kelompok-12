@@ -9,6 +9,10 @@ import com.kelompok12.frontend.objects.strategies.ShootingStrategy;
 import com.kelompok12.frontend.objects.strategies.SingleShotStrategy;
 import com.kelompok12.frontend.systems.AssetManager;
 import com.kelompok12.frontend.systems.ProjectileManager;
+import com.kelompok12.frontend.upgrades.UpgradeType;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Player extends GameObject {
 
@@ -32,6 +36,12 @@ public class Player extends GameObject {
     private float dashSpeedMultiplier = 4f; // 200 * 4 = 800 px/s -> 120 px dalam 0.15s
     private boolean isDashing = false;
 
+    private List<UpgradeType> unlockedUpgrades = new ArrayList<>();
+    private float regenInterval = 2f;
+    private float regenTimer = 0f;
+
+    private List<Enemy> rammedEnemies = new ArrayList<>();
+
     public Player(float x, float y) {
         super(x, y, 32f, 32f, 200f, Color.BLUE);
         setSpriteSize(52f, 52f); // Proporsi 1:1 presisi dengan tile 360x364
@@ -52,6 +62,16 @@ public class Player extends GameObject {
             if (dashTimer <= 0f) {
                 isDashing = false;
             }
+        }
+
+        if (hasUpgrade(UpgradeType.REGENERATION) && isAlive() && hp < maxHp) {
+            regenTimer += delta;
+            if (regenTimer >= regenInterval) {
+                regenTimer = 0;
+                setHp(getHp() + 5);
+            }
+        } else {
+            regenTimer = 0f;
         }
     }
 
@@ -92,6 +112,15 @@ public class Player extends GameObject {
         isDashing = true;
         dashTimer = dashDuration;
         dashCooldownTimer = dashCooldown;
+        rammedEnemies.clear();
+    }
+
+    public boolean ram(Enemy enemy) {
+        if (!isDashing || !hasUpgrade(UpgradeType.RAM_DASH) || enemy == null || rammedEnemies.contains(enemy)) {
+            return false;
+        }
+        rammedEnemies.add(enemy);
+        return true;
     }
 
     private void updateDirection(float dx, float dy) {
@@ -139,8 +168,23 @@ public class Player extends GameObject {
         }
     }
 
+    @Override
+    public boolean isActive(){
+        return isAlive();
+    }
+
     public boolean isAlive() {
         return this.hp > 0;
+    }
+
+    public void unlockUpgrade(UpgradeType upgrade) {
+        if (upgrade != null && !unlockedUpgrades.contains(upgrade)) {
+            unlockedUpgrades.add(upgrade);
+        }
+    }
+
+    public boolean hasUpgrade(UpgradeType upgrade) {
+        return unlockedUpgrades.contains(upgrade);
     }
 
     public int getHp() { return hp; }
