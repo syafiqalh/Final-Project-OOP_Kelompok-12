@@ -7,12 +7,11 @@ import java.util.List;
 
 public class InputHandler {
 
-    private int keyShoot = Input.Buttons.LEFT;
+    private int keyShoot = Input.Keys.Z;
 
 
     private final MoveCommand moveCommand = new MoveCommand(0f, 0f);
     private final ShootCommand shootCommand = new ShootCommand();
-    private final DashCommand dashCommand = new DashCommand();
     private final List<Command> activeCommands = new ArrayList<>();
 
     public List<Command> handleInput(float delta) {
@@ -38,27 +37,13 @@ public class InputHandler {
             dx += 1f;
         }
 
-        if (dx != 0f && dy != 0f) { //biar arah gerak playernya kalau diagonal kecepatannya sama dengan kalau lurus
-            float invSqrt2 = 0.70710678f;
-            dx *= invSqrt2;
-            dy *= invSqrt2;
-        }
-
-        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) || Gdx.input.isKeyJustPressed(Input.Keys.SHIFT_LEFT)) {
-            dashCommand.set(dx, dy);
-            activeCommands.add(dashCommand);
-        }
-
         if (dx != 0f || dy != 0f) {
             moveCommand.set(dx * delta, dy * delta);
             activeCommands.add(moveCommand);
         }
 
 
-        if (Gdx.input.isButtonPressed(keyShoot)) {
-            float mouseX = Gdx.input.getX();
-            float mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();
-            shootCommand.setTarget(mouseX, mouseY);
+        if (Gdx.input.isKeyJustPressed(keyShoot)) {
             activeCommands.add(shootCommand);
         }
 
