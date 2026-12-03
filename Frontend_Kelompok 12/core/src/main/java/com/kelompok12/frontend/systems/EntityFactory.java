@@ -28,8 +28,13 @@ public class EntityFactory {
     }
 
     public static Buzzer createBuzzer(String name, int hp, float x, float y, Player target) {
-        BuzzerChaseStrategy strategy = new BuzzerChaseStrategy(10, 0.75f);
+        return createBuzzer(name, hp, 110f, 10, x, y, target);
+    }
+
+    public static Buzzer createBuzzer(String name, int hp, float speed, int damage, float x, float y, Player target) {
+        BuzzerChaseStrategy strategy = new BuzzerChaseStrategy(damage, 0.75f);
         Buzzer buzzer = new Buzzer(name, hp, x, y, target, strategy);
+        buzzer.setSpeed(speed);
         TextureRegion idleSprite = AssetManager.getInstance().getTextureRegion("buzzer_down");
         buzzer.setSprite(idleSprite);
         return buzzer;
@@ -40,7 +45,15 @@ public class EntityFactory {
     }
 
     public static Satgas createSatgas(String name, int hp, float x, float y, Player target, ProjectileManager projectileManager) {
-        SatgasRangedStrategy strategy = new SatgasRangedStrategy(12, 2.5f, projectileManager);
+        return createSatgas(name, hp, 12, 250f, x, y, target, projectileManager);
+    }
+
+    public static Satgas createSatgas(String name, int hp, int damage, float range, float x, float y, Player target, ProjectileManager projectileManager) {
+        return createSatgas(name, hp, damage, 2.5f, range, x, y, target, projectileManager);
+    }
+
+    public static Satgas createSatgas(String name, int hp, int damage, float cooldown, float range, float x, float y, Player target, ProjectileManager projectileManager) {
+        SatgasRangedStrategy strategy = new SatgasRangedStrategy(damage, cooldown, range, projectileManager);
         Satgas satgas = new Satgas(name, hp, x, y, target, strategy);
         TextureRegion idleSprite = AssetManager.getInstance().getTextureRegion("satgas_down");
         satgas.setSprite(idleSprite);

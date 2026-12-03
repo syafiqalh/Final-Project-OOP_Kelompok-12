@@ -65,6 +65,12 @@ public class Enemy extends GameObject {
         return speed;
     }
 
+    public void setSpeed(float speed) {
+        if (speed > 0f) {
+            this.speed = speed;
+        }
+    }
+
     public boolean isAlive() {
         return hp > 0 && isActive();
     }

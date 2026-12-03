@@ -22,8 +22,10 @@ import com.kelompok12.frontend.systems.CollisionReferee;
 import com.kelompok12.frontend.systems.EntityFactory;
 import com.kelompok12.frontend.systems.ProjectileManager;
 import com.kelompok12.frontend.ui.GameHUD;
+import com.kelompok12.frontend.ui.OverlayModal;
 import com.kelompok12.frontend.systems.AudioManager;
 import com.kelompok12.frontend.systems.WaveDirector;
+import com.kelompok12.frontend.upgrades.UpgradeType;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -37,6 +39,8 @@ public class Main extends ApplicationAdapter {
     private InputHandler inputHandler;
     private MainMenuScreen mainMenuScreen;
     private GameHUD gameHUD;
+    // Upgrade selection modal shown when player levels up
+    private OverlayModal upgradeModal;
     private WaveDirector waveDirector;
 
     private List<GameObject> entities;
@@ -69,6 +73,8 @@ public class Main extends ApplicationAdapter {
 
         // Inisialisasi GameHUD
         gameHUD = new GameHUD();
+        // Initialize level-up upgrade overlay
+        upgradeModal = new OverlayModal();
 
         // Pembuatan Objek via EntityFactory
         player = EntityFactory.createPlayer(160f, 220f);
@@ -76,10 +82,8 @@ public class Main extends ApplicationAdapter {
 
         enemies = new ArrayList<>();
         waveDirector = new WaveDirector(player, entities, enemies, projectileManager);
-        entities.add(EntityFactory.createExp(280f, 220f, 15));
 
-        // Notifikasi Awal ke Observer
-        EventBus.notifyPlayerHp(player.getHp(), 100);
+        EventBus.notifyPlayerHp(player.getHp(), player.getMaxHp());
         EventBus.notifyScore(score);
         EventBus.notifyTimer(gameTimer);
         EventBus.notifyWave(currentWave, 5);
@@ -104,83 +108,95 @@ public class Main extends ApplicationAdapter {
     public void render() {
         float delta = Gdx.graphics.getDeltaTime();
 
-        // 1. Update Timer
-        // 1. Update Timer
-        if (gameTimer > 0) {
-            waveDirector.update(delta);
-            gameTimer = waveDirector.getTimeRemaining();
-            if (gameTimer <= 0) {
-                AudioManager.getInstance().stopBgm();
-            } else if (!bossBgmPlayed && gameTimer <= 60f) {
-                AudioManager.getInstance().playBgm("boss_bgm");
-                bossBgmPlayed = true;
+        // Pause gameplay updates while upgrade modal is open (can move into LevelUpState/WaveRunningState later)
+        if (upgradeModal.isVisible()) {
+            UpgradeType chosen = upgradeModal.handleClick(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+            if (chosen != null) {
+                chosen.apply(player);
+                EventBus.notifyPlayerHp(player.getHp(), player.getMaxHp());
+                upgradeModal.hide();
             }
         }
-
-        // 2. Input Pemain
-        List<Command> commands = inputHandler.handleInput(delta);
-        for (Command command : commands) {
-            command.execute(player, projectileManager);
-        }
-
-        // Jika tidak bergerak, set animasi idle
-        if (Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.S)
-            || Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.D)) {
-            player.updateAnimationState(delta, true);
-        } else {
-            player.updateAnimationState(delta, false);
-        }
-
-        if (player.isActive() && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-            new ShootCommand().execute(player, projectileManager);
-        }
-
-        // 3. Update Proyektil & Entitas
-        projectileManager.update(delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
-        for (Projectile p : projectileManager.getActivePlayerProjectiles()) {
-            if (!entities.contains(p)) entities.add(p);
-        }
-        for (Projectile p : projectileManager.getActiveEnemyProjectiles()) {
-            if (!entities.contains(p)) entities.add(p);
-        }
-
-        for (int i = 0; i < entities.size(); i++) {
-            GameObject obj = entities.get(i);
-            if (obj.isActive() && !(obj instanceof Projectile)) {
-                obj.update(delta);
+        else {
+            // 1. Update Timer
+            if (gameTimer > 0) {
+                waveDirector.update(delta);
+                gameTimer = waveDirector.getTimeRemaining();
+                if (gameTimer <= 0) {
+                    AudioManager.getInstance().stopBgm();
+                } else if (!bossBgmPlayed && gameTimer <= 60f) {
+                    AudioManager.getInstance().playBgm("boss_bgm");
+                    bossBgmPlayed = true;
+                }
             }
-        }
 
-        // ================= 4. CEK TABRAKAN & SINKRONISASI EXP/HP =================
-        collisionReferee.resolveCollisions(entities);
-        EventBus.notifyPlayerHp(player.getHp(), 100);
-        boss = waveDirector.getActiveBoss();
-        if (boss != null) EventBus.notifyBossHp(boss.getHp(), boss.getMaxHP(), 1);
+            // 2. Input Pemain
+            List<Command> commands = inputHandler.handleInput(delta);
+            for (Command command : commands) {
+                command.execute(player, projectileManager);
+            }
 
-        // LOGIKA PERHITUNGAN LEVEL & NOTIFIKASI EXP KE GAMEHUD
-        int maxExpForLevel = currentLevel * 50; // Setiap level butuh 50 EXP
-        if (player.getExp() >= maxExpForLevel) {
-            player.setExp(player.getExp() - maxExpForLevel);
-            currentLevel++;
-        }
-        // Kirim notifikasi EXP yang diperbarui ke GameHUD setiap frame
-        EventBus.notifyExp(player.getExp(), maxExpForLevel, currentLevel);
+            // Jika tidak bergerak, set animasi idle
+            if (Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.S)
+                || Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.D)) {
+                player.updateAnimationState(delta, true);
+            } else {
+                player.updateAnimationState(delta, false);
+            }
 
-        // 5. Pembersihan Entitas Mati
-        Iterator<GameObject> iterator = entities.iterator();
-        while (iterator.hasNext()) {
-            GameObject obj = iterator.next();
-            if (!obj.isActive() || isOutOfBounds(obj)) {
-                if (obj instanceof Enemy) {
-                    enemies.remove(obj);
-                    score += 100;
-                    EventBus.notifyScore(score);
+            if (player.isActive() && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+                new ShootCommand().execute(player, projectileManager);
+            }
+
+            // 3. Update Proyektil & Entitas
+            projectileManager.update(delta, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
+            for (Projectile p : projectileManager.getActivePlayerProjectiles()) {
+                if (!entities.contains(p)) entities.add(p);
+            }
+            for (Projectile p : projectileManager.getActiveEnemyProjectiles()) {
+                if (!entities.contains(p)) entities.add(p);
+            }
+
+            for (int i = 0; i < entities.size(); i++) {
+                GameObject obj = entities.get(i);
+                if (obj.isActive() && !(obj instanceof Projectile)) {
+                    obj.update(delta);
                 }
-                if (obj instanceof Projectile) {
-                    obj.destroy();
+            }
+
+            // ================= 4. CEK TABRAKAN & SINKRONISASI EXP/HP =================
+            collisionReferee.resolveCollisions(entities);
+            EventBus.notifyPlayerHp(player.getHp(), player.getMaxHp());
+            boss = waveDirector.getActiveBoss();
+            if (boss != null) EventBus.notifyBossHp(boss.getHp(), boss.getMaxHP(), 1);
+
+            // LOGIKA PERHITUNGAN LEVEL & NOTIFIKASI EXP KE GAMEHUD
+            int maxExpForLevel = currentLevel * 50; // Setiap level butuh 50 EXP
+            if (player.getExp() >= maxExpForLevel) {
+                player.setExp(player.getExp() - maxExpForLevel);
+                currentLevel++;
+                // Show 3 random upgrade cards filtered by player level and unique upgrades
+                upgradeModal.showUpgrades(UpgradeType.getRandomOptions(player, currentLevel, 3));
+            }
+            // Kirim notifikasi EXP yang diperbarui ke GameHUD setiap frame
+            EventBus.notifyExp(player.getExp(), maxExpForLevel, currentLevel);
+
+            // 5. Pembersihan Entitas Mati
+            Iterator<GameObject> iterator = entities.iterator();
+            while (iterator.hasNext()) {
+                GameObject obj = iterator.next();
+                if (!obj.isActive() || isOutOfBounds(obj)) {
+                    if (obj instanceof Enemy) {
+                        enemies.remove(obj);
+                        score += 100;
+                        EventBus.notifyScore(score);
+                    }
+                    if (obj instanceof Projectile) {
+                        obj.destroy();
+                    }
+                    iterator.remove();
                 }
-                iterator.remove();
             }
         }
 
@@ -215,6 +231,11 @@ public class Main extends ApplicationAdapter {
 
         // 8. RENDER HUD PALING DEPAN
         gameHUD.render(delta);
+
+        // 9. Render upgrade modal on top while paused for level up
+        if (upgradeModal.isVisible()) {
+            upgradeModal.render(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        }
     }
 
     private boolean isOutOfBounds(GameObject obj) {
@@ -231,6 +252,8 @@ public class Main extends ApplicationAdapter {
         batch.dispose();
         shapeRenderer.dispose();
         gameHUD.dispose();
+        // Clean up upgrade modal graphics resources
+        upgradeModal.dispose();
         AssetManager.getInstance().dispose();
         if (mainMenuScreen != null) {
             mainMenuScreen.dispose();

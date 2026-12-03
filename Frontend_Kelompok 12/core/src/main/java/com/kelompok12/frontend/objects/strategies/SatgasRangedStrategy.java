@@ -13,6 +13,7 @@ public class SatgasRangedStrategy implements EnemyStrategy {
 
     private final int damage;
     private final float cooldownDuration;
+    private final float stopDistance;
     private final ProjectileManager projectileManager;
 
     private float attackTimer = 0f;
@@ -21,8 +22,14 @@ public class SatgasRangedStrategy implements EnemyStrategy {
     private boolean hitRegistered = false;
 
     public SatgasRangedStrategy(int damage, float cooldownDuration, ProjectileManager projectileManager) {
+        this(damage, cooldownDuration, STOP_DISTANCE, projectileManager);
+    }
+
+    // Added overload to support short/medium/long range tiers per Satgas
+    public SatgasRangedStrategy(int damage, float cooldownDuration, float stopDistance, ProjectileManager projectileManager) {
         this.damage = damage;
         this.cooldownDuration = cooldownDuration;
+        this.stopDistance = stopDistance;
         this.projectileManager = projectileManager;
     }
 
@@ -53,11 +60,11 @@ public class SatgasRangedStrategy implements EnemyStrategy {
         float dy = targetY - entityY;
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
 
-        if (distance <= STOP_DISTANCE + 0.01f) {
+        if (distance <= stopDistance + 0.01f) {
             return;
         }
 
-        float step = Math.min(entity.getSpeed() * delta, distance - STOP_DISTANCE);
+        float step = Math.min(entity.getSpeed() * delta, distance - stopDistance);
         entity.setX(entity.getX() + (dx / distance) * step);
         entity.setY(entity.getY() + (dy / distance) * step);
     }
@@ -126,7 +133,7 @@ public class SatgasRangedStrategy implements EnemyStrategy {
         float dy = targetY - entityY;
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
 
-        return distance <= STOP_DISTANCE + 0.01f;
+        return distance <= stopDistance + 0.01f;
     }
 
     @Override

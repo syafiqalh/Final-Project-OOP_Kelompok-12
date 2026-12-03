@@ -8,17 +8,23 @@ import java.util.Collections;
 import java.util.List;
 
 public enum UpgradeType {
-    DAMAGE_UP("Damage", "+5 Projectile Damage"),
-    SPEED_UP("Speed", "+2- Movement Speed"),
-    MAX_HP_UP("Max HP", "+20 Max HP & heal"),
-    MULTI_SHOT("Multishot", "+1 Extra projectiles");
+    DAMAGE_UP("Damage", "+5 Damage", false, 1),
+    SPEED_UP("Speed", "+20 Movement Speed", false, 1),
+    MAX_HP_UP("Max HP", "+20 Max HP & heal", false, 1),
+    MULTI_SHOT("Multishot", "Extra projectile", false, 4),
+    REGENERATION("Regeneration", "regenerate health", true, 3),
+    RAM_DASH("Ram Dash", "cure enemies with your dash", true, 5);
 
     private final String displayName;
     private final String description;
+    private final boolean unique;
+    private int availableOnLvl;
 
-    UpgradeType(String displayName, String description) {
+    UpgradeType(String displayName, String description, boolean unique, int availableOnLvl) {
         this.displayName = displayName;
         this.description = description;
+        this.unique = unique;
+        this.availableOnLvl = availableOnLvl;
     }
 
     public String getDisplayName() {
@@ -27,6 +33,15 @@ public enum UpgradeType {
 
     public String getDescription() {
         return description;
+    }
+
+    // Getters for upgrade gating & uniqueness checks
+    public boolean isUnique() {
+        return unique;
+    }
+
+    public int getAvailableOnLvl() {
+        return availableOnLvl;
     }
 
     public void apply(Player player) {
@@ -53,12 +68,29 @@ public enum UpgradeType {
                     player.setShootingStrategy(new MultiShotStrategy());
                 }
                 break;
+            case REGENERATION:
+                // Passive regeneration runs in Player.update() once unlocked
+                break;
+            case RAM_DASH:
+                // Dash enemy damage runs in CollisionReferee.handlePlayerEnemyCollision() once unlocked
+                break;
+        }
+
+        // Save unique upgrades on player so they cannot appear again
+        if (unique) {
+            player.unlockUpgrade(this);
         }
     }
 
-    public static List<UpgradeType> getRandomOptions(int count) {
+    public static List<UpgradeType> getRandomOptions(Player player, int currentLevel, int count) {
         List<UpgradeType> available = new ArrayList<>();
         for (UpgradeType option : UpgradeType.values()) {
+            if (currentLevel < option.availableOnLvl) {
+                continue;
+            }
+            if (option.unique && player != null && player.hasUpgrade(option)) {
+                continue;
+            }
             available.add(option);
         }
 
