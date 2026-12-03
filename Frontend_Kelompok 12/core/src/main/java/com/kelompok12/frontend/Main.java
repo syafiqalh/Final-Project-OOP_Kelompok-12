@@ -50,6 +50,7 @@ public class Main extends ApplicationAdapter {
     private int score = 0;
     private int currentWave = 1;
     private int currentLevel = 1;
+    private boolean bossBgmPlayed = false;
 
     @Override
     public void create() {
@@ -99,7 +100,13 @@ public class Main extends ApplicationAdapter {
             Gdx.input.setInputProcessor(null);
         }
         AudioManager.getInstance().loadBgm("backsound", "backsound.mp3");
+        AudioManager.getInstance().loadBgm("boss_bgm", "oke gas oke gas.mp3");
+        //sfx
+        AudioManager.getInstance().loadSfx("shoot", "player_shoot.mp3");
+        AudioManager.getInstance().loadSfx("hit", "enemy_hit.mp3");
+
         AudioManager.getInstance().playBgm("backsound");
+
     }
 
     @Override
@@ -107,8 +114,16 @@ public class Main extends ApplicationAdapter {
         float delta = Gdx.graphics.getDeltaTime();
 
         // 1. Update Timer
+        // 1. Update Timer
         if (gameTimer > 0) {
             gameTimer -= delta;
+            if (gameTimer <= 0) {
+                gameTimer = 0;
+                AudioManager.getInstance().stopBgm();
+            } else if (!bossBgmPlayed && gameTimer <= 60f) {
+                AudioManager.getInstance().playBgm("boss_bgm");
+                bossBgmPlayed = true;
+            }
             EventBus.notifyTimer(gameTimer);
         }
 
