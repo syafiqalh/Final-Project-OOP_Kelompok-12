@@ -5,9 +5,15 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Rectangle;
 
 public abstract class GameObject implements Collidable{
+    public static final float ARENA_MIN_X = 96f;
+    public static final float ARENA_MAX_X = 544f;
+    public static final float ARENA_MIN_Y = 84f;
+    public static final float ARENA_MAX_Y = 404f;
+
     protected float x;
     protected float y;
     protected float width;
@@ -86,6 +92,11 @@ public abstract class GameObject implements Collidable{
             return true;
         }
         else return false;
+    }
+
+    public void clampToArena() {
+        this.x = MathUtils.clamp(this.x, ARENA_MIN_X, ARENA_MAX_X - this.width);
+        this.y = MathUtils.clamp(this.y, ARENA_MIN_Y, ARENA_MAX_Y - this.height);
     }
 
     public boolean isActive() {

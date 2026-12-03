@@ -9,6 +9,19 @@ public class EXP extends GameObject {
     public EXP(float x, float y, int amount) {
         super(x, y, 16, 16, 0, Color.GREEN);
         this.amount = amount;
+        clampToArena();
+    }
+
+    @Override
+    public void setX(float x) {
+        super.setX(x);
+        clampToArena();
+    }
+
+    @Override
+    public void setY(float y) {
+        super.setY(y);
+        clampToArena();
     }
 
     public int getAmount() {

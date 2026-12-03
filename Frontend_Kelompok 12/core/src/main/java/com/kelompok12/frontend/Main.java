@@ -23,6 +23,7 @@ import com.kelompok12.frontend.systems.EntityFactory;
 import com.kelompok12.frontend.systems.ProjectileManager;
 import com.kelompok12.frontend.ui.GameHUD;
 import com.kelompok12.frontend.systems.AudioManager;
+import com.kelompok12.frontend.systems.WaveDirector;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -36,6 +37,7 @@ public class Main extends ApplicationAdapter {
     private InputHandler inputHandler;
     private MainMenuScreen mainMenuScreen;
     private GameHUD gameHUD;
+    private WaveDirector waveDirector;
 
     private List<GameObject> entities;
     private Player player;
@@ -73,15 +75,7 @@ public class Main extends ApplicationAdapter {
         entities.add(player);
 
         enemies = new ArrayList<>();
-        // Buzzer spawn dari arah bawah / kanan aspal
-        enemies.add(EntityFactory.createBuzzer("Rakyat Biasa Terbius", 40, 440f, 200f, player));
-        // Satgas spawn di dekat barikade kanan
-        enemies.add(EntityFactory.createSatgas("Satgas MBG", 70, 500f, 260f, player, projectileManager));
-
-        // Boss (Wave 5) akan spawn di tengah atas jalanan di depan gerbang polisi
-        boss = EntityFactory.createBoss("Presiden Tiran", 350, 320f, 300f);
-
-        entities.addAll(enemies);
+        waveDirector = new WaveDirector(player, entities, enemies, projectileManager);
         entities.add(EntityFactory.createExp(280f, 220f, 15));
 
         // Notifikasi Awal ke Observer
@@ -113,15 +107,14 @@ public class Main extends ApplicationAdapter {
         // 1. Update Timer
         // 1. Update Timer
         if (gameTimer > 0) {
-            gameTimer -= delta;
+            waveDirector.update(delta);
+            gameTimer = waveDirector.getTimeRemaining();
             if (gameTimer <= 0) {
-                gameTimer = 0;
                 AudioManager.getInstance().stopBgm();
             } else if (!bossBgmPlayed && gameTimer <= 60f) {
                 AudioManager.getInstance().playBgm("boss_bgm");
                 bossBgmPlayed = true;
             }
-            EventBus.notifyTimer(gameTimer);
         }
 
         // 2. Input Pemain
@@ -162,6 +155,8 @@ public class Main extends ApplicationAdapter {
         // ================= 4. CEK TABRAKAN & SINKRONISASI EXP/HP =================
         collisionReferee.resolveCollisions(entities);
         EventBus.notifyPlayerHp(player.getHp(), 100);
+        boss = waveDirector.getActiveBoss();
+        if (boss != null) EventBus.notifyBossHp(boss.getHp(), boss.getMaxHP(), 1);
 
         // LOGIKA PERHITUNGAN LEVEL & NOTIFIKASI EXP KE GAMEHUD
         int maxExpForLevel = currentLevel * 50; // Setiap level butuh 50 EXP

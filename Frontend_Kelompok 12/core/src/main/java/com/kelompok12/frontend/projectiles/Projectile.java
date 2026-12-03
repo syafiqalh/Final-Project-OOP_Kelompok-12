@@ -55,6 +55,7 @@ public class Projectile extends GameObject {
         this.angle = calculatedAngle;
         this.speed = (float) Math.hypot(vx, vy);
         this.projectileType = projectileType;
+        this.damage = damage;
         this.color = projectileType == ProjectileType.ANTIDOTE ? Color.YELLOW : Color.MAGENTA;
         this.active = true;
         this.stateTime = 0;
