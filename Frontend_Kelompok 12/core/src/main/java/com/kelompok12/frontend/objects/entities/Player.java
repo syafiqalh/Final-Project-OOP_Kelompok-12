@@ -1,11 +1,10 @@
-package com.kelompok12.frontend.objects;
+package com.kelompok12.frontend.objects.entities;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.kelompok12.frontend.projectiles.Projectile;
-import com.kelompok12.frontend.projectiles.ProjectileType;
+import com.kelompok12.frontend.objects.GameObject;
 import com.kelompok12.frontend.systems.AssetManager;
 import com.kelompok12.frontend.systems.ProjectileManager;
 

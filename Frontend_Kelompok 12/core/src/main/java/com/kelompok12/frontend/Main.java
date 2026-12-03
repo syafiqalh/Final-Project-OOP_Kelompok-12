@@ -11,13 +11,10 @@ import com.kelompok12.frontend.commands.Command;
 import com.kelompok12.frontend.commands.InputHandler;
 import com.kelompok12.frontend.commands.ShootCommand;
 import com.kelompok12.frontend.MainMenu.MainMenuScreen;
-import com.kelompok12.frontend.objects.EXP;
 import com.kelompok12.frontend.objects.GameObject;
-import com.kelompok12.frontend.objects.Player;
-import com.kelompok12.frontend.objects.enemies.Boss;
-import com.kelompok12.frontend.objects.enemies.Buzzer;
-import com.kelompok12.frontend.objects.enemies.Enemy;
-import com.kelompok12.frontend.objects.enemies.Satgas;
+import com.kelompok12.frontend.objects.entities.Player;
+import com.kelompok12.frontend.objects.entities.Boss;
+import com.kelompok12.frontend.objects.entities.Enemy;
 import com.kelompok12.frontend.observers.EventBus;
 import com.kelompok12.frontend.projectiles.Projectile;
 import com.kelompok12.frontend.systems.AssetManager;
@@ -79,7 +76,7 @@ public class Main extends ApplicationAdapter {
         // Buzzer spawn dari arah bawah / kanan aspal
         enemies.add(EntityFactory.createBuzzer("Rakyat Biasa Terbius", 40, 440f, 200f, player));
         // Satgas spawn di dekat barikade kanan
-        enemies.add(EntityFactory.createSatgas("Satgas MBG", 70, 500f, 260f));
+        enemies.add(EntityFactory.createSatgas("Satgas MBG", 70, 500f, 260f, player, projectileManager));
 
         // Boss (Wave 5) akan spawn di tengah atas jalanan di depan gerbang polisi
         boss = EntityFactory.createBoss("Presiden Tiran", 350, 320f, 300f);

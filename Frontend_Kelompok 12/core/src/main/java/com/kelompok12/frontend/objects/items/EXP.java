@@ -1,6 +1,7 @@
-package com.kelompok12.frontend.objects;
+package com.kelompok12.frontend.objects.items;
 
 import com.badlogic.gdx.graphics.Color;
+import com.kelompok12.frontend.objects.GameObject;
 
 public class EXP extends GameObject {
     private int amount;

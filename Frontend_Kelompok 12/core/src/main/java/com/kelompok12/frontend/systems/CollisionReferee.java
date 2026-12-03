@@ -1,10 +1,11 @@
 package com.kelompok12.frontend.systems;
 
-import com.kelompok12.frontend.objects.EXP;
+import com.kelompok12.frontend.objects.entities.Satgas;
+import com.kelompok12.frontend.objects.items.EXP;
 import com.kelompok12.frontend.objects.GameObject;
-import com.kelompok12.frontend.objects.Player;
-import com.kelompok12.frontend.objects.enemies.Buzzer;
-import com.kelompok12.frontend.objects.enemies.Enemy;
+import com.kelompok12.frontend.objects.entities.Player;
+import com.kelompok12.frontend.objects.entities.Buzzer;
+import com.kelompok12.frontend.objects.entities.Enemy;
 import com.kelompok12.frontend.projectiles.Projectile;
 import com.kelompok12.frontend.projectiles.ProjectileType;
 
@@ -46,6 +47,14 @@ public class CollisionReferee {
         }
         else if (a instanceof Enemy enemy && b instanceof Projectile projectile) {
             return handleProjectileEnemyCollision(projectile, enemy);
+        }
+
+        // Projectile-player
+        if (a instanceof Projectile projectile && b instanceof Player player) {
+            return handleProjectilePlayerCollision(projectile, player);
+        }
+        else if (a instanceof Player player && b instanceof Projectile projectile) {
+            return handleProjectilePlayerCollision(projectile, player);
         }
 
         //Player-enemy
@@ -91,9 +100,30 @@ public class CollisionReferee {
         return false;
     }
 
+    public boolean handleProjectilePlayerCollision(Projectile projectile, Player player) {
+
+        if (projectile.getProjectileType() != ProjectileType.BULLET) {
+            return false;
+        }
+
+        if (projectile.getHitbox().overlaps(player.getHitbox())) {
+            int damage = projectile.getDamage();
+            projectile.destroy();
+            player.takeDamage(damage);
+
+            System.out.println("Player terkena peluru musuh. HP: " + player.getHp());
+
+            projectile.onCollision(player);
+            player.onCollision(projectile);
+            return true;
+        }
+
+        return false;
+    }
+
     public boolean handlePlayerEnemyCollision(Player player, Enemy enemy) {
 
-        if (enemy instanceof Buzzer) {
+        if (enemy instanceof Buzzer || enemy instanceof Satgas) {
             return false;
         }
 

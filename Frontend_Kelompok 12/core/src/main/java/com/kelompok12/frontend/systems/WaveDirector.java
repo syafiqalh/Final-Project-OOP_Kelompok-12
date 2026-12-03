@@ -2,9 +2,9 @@ package com.kelompok12.frontend.systems;
 
 import com.badlogic.gdx.math.MathUtils;
 import com.kelompok12.frontend.objects.GameObject;
-import com.kelompok12.frontend.objects.Player;
-import com.kelompok12.frontend.objects.enemies.Boss;
-import com.kelompok12.frontend.objects.enemies.Enemy;
+import com.kelompok12.frontend.objects.entities.Player;
+import com.kelompok12.frontend.objects.entities.Boss;
+import com.kelompok12.frontend.objects.entities.Enemy;
 import com.kelompok12.frontend.observers.EventBus;
 
 import java.util.ArrayList;
@@ -12,6 +12,7 @@ import java.util.List;
 
 public class WaveDirector {
     private Player player;
+    private ProjectileManager projectileManager;
     private List<GameObject> entities;
     private List<Enemy> enemies;
 
@@ -34,14 +35,15 @@ public class WaveDirector {
     private float spawnTimer;
     private Boss activeBoss;
 
-    public WaveDirector(Player player) {
-        this(player, null, null);
+    public WaveDirector(Player player, ProjectileManager projectileManager) {
+        this(player, null, null, projectileManager);
     }
 
-    public WaveDirector(Player player, List<GameObject> entities, List<Enemy> enemies) {
+    public WaveDirector(Player player, List<GameObject> entities, List<Enemy> enemies, ProjectileManager projectileManager) {
         this.player = player;
         this.entities = entities;
         this.enemies = enemies;
+        this.projectileManager = projectileManager;
         startWave(1);
         EventBus.notifyTimer(timeRemaining);
     }
@@ -103,7 +105,7 @@ public class WaveDirector {
             return EntityFactory.createBuzzer("Rakyat Biasa Terbius", 40, x, y, player);
         }
         satgasRemaining--;
-        return EntityFactory.createSatgas("Satgas MBG", 70, x, y);
+        return EntityFactory.createSatgas("Satgas MBG", 70, x, y, player, projectileManager);
     }
 
     private void addSpawned(Enemy enemy, List<Enemy> spawned) {
