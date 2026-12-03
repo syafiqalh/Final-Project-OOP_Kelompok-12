@@ -17,22 +17,25 @@ public class WaveDirector {
     private List<Enemy> enemies;
 
     private int maxWaves = 5;
-    private int[] waveBuzzers = {10, 8, 12, 15, 0};
-    private int[] waveSatgas = {0, 4, 6, 8, 0};
-    private float[] waveDurations = {45f, 45f, 60f, 60f, 90f};
+    private int[] waveBuzzers = {20, 16, 24, 45, 0};
+    private int[] waveSatgas = {0, 8, 12, 24, 0};
+    private float[] waveDurations = {45f, 45f, 60f, 90f, 60f};
 
-    private float gateX = 320f;
-    private float gateOffset = 50f;
-    private float topGateY = 300f;
-    private float bottomGateY = 70f;
-    private float minPlayerDistance = 80f;
+    private float gateX = 302f;
+    private float gateOffset = 40f;
+    private float topGateY = 485f;
+    private float bottomGateY = -60f;
+    private float burstInterval = 0.5f;
 
     private float timeRemaining = 300f;
     private int currentWave;
     private int buzzersRemaining;
     private int satgasRemaining;
-    private float spawnInterval;
+    private float baseInterval;
     private float spawnTimer;
+    private int burstRemaining;
+    private int currentBurstSize;
+    private float burstGateY;
     private Boss activeBoss;
 
     public WaveDirector(Player player, ProjectileManager projectileManager) {
@@ -64,7 +67,7 @@ public class WaveDirector {
 
         if (currentWave == maxWaves) {
             if (activeBoss == null) {
-                activeBoss = EntityFactory.createBoss("Presiden Tiran", 350, 320, 300);
+                activeBoss = EntityFactory.createBoss("Presiden Tiran", 350, 304f, 360f);
                 EventBus.notifyBossHp(activeBoss.getHp(), activeBoss.getMaxHP(), 1);
                 addSpawned(activeBoss, spawned);
             }
@@ -75,8 +78,39 @@ public class WaveDirector {
         if (remaining > 0) {
             spawnTimer -= delta;
             if (spawnTimer <= 0f) {
+                if (burstRemaining <= 0) {
+                    int groupSize = 1;
+                    if (currentWave > 1) {
+                        int burstChance = (currentWave - 1) * 20;
+                        if (MathUtils.random(1, 100) <= burstChance) {
+                            groupSize = MathUtils.random(2, Math.min(4, currentWave + 1));
+                        }
+                    }
+                    if (groupSize > remaining) {
+                        groupSize = remaining;
+                    }
+
+                    currentBurstSize = groupSize;
+                    burstRemaining = groupSize;
+                    if (MathUtils.randomBoolean()) {
+                        burstGateY = topGateY;
+                    } else {
+                        burstGateY = bottomGateY;
+                    }
+                }
+
                 addSpawned(spawnEnemy(remaining), spawned);
-                spawnTimer += spawnInterval;
+
+                burstRemaining--;
+                if (burstRemaining > 0) {
+                    spawnTimer += burstInterval;
+                } else {
+                    float restTime = currentBurstSize * baseInterval - (currentBurstSize - 1) * burstInterval;
+                    if (restTime < burstInterval) {
+                        restTime = burstInterval;
+                    }
+                    spawnTimer += restTime;
+                }
             }
         }
 
@@ -85,27 +119,13 @@ public class WaveDirector {
 
     private Enemy spawnEnemy(int remaining) {
         float x = gateX + MathUtils.random(-gateOffset, gateOffset);
-        float y;
-        if (MathUtils.randomBoolean()) {
-            y = topGateY;
-        } else {
-            y = bottomGateY;
-        }
-
-        if (player != null && Math.abs(y - player.getY()) < minPlayerDistance) {
-            if (y == topGateY) {
-                y = bottomGateY;
-            } else {
-                y = topGateY;
-            }
-        }
 
         if (MathUtils.random(remaining - 1) < buzzersRemaining) {
             buzzersRemaining--;
-            return EntityFactory.createBuzzer("Rakyat Biasa Terbius", 40, x, y, player);
+            return EntityFactory.createBuzzer("Rakyat Biasa Terbius", 40, x, burstGateY, player);
         }
         satgasRemaining--;
-        return EntityFactory.createSatgas("Satgas MBG", 70, x, y, player, projectileManager);
+        return EntityFactory.createSatgas("Satgas MBG", 70, x, burstGateY, player, projectileManager);
     }
 
     private void addSpawned(Enemy enemy, List<Enemy> spawned) {
@@ -122,7 +142,7 @@ public class WaveDirector {
         if (time > 255f) return 1;
         if (time > 210f) return 2;
         if (time > 150f) return 3;
-        if (time > 90f) return 4;
+        if (time > 60f) return 4;
         return 5;
     }
 
@@ -132,11 +152,13 @@ public class WaveDirector {
         satgasRemaining = waveSatgas[wave - 1];
         int total = buzzersRemaining + satgasRemaining;
         if (total > 0) {
-            spawnInterval = waveDurations[wave - 1] / total;
+            baseInterval = waveDurations[wave - 1] / total;
         } else {
-            spawnInterval = 0f;
+            baseInterval = 0f;
         }
         spawnTimer = 0f;
+        burstRemaining = 0;
+        currentBurstSize = 0;
         EventBus.notifyWave(currentWave, maxWaves);
     }
 

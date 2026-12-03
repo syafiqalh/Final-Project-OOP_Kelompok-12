@@ -5,6 +5,8 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.kelompok12.frontend.objects.GameObject;
+import com.kelompok12.frontend.objects.strategies.ShootingStrategy;
+import com.kelompok12.frontend.objects.strategies.SingleShotStrategy;
 import com.kelompok12.frontend.systems.AssetManager;
 import com.kelompok12.frontend.systems.ProjectileManager;
 
@@ -21,6 +23,7 @@ public class Player extends GameObject {
 
     private float shootCooldown = 0.25f;
     private float shootTimer = 0f;
+    private ShootingStrategy shootingStrategy = new SingleShotStrategy();
 
     private float dashCooldown = 1.5f;
     private float dashCooldownTimer = 0f;
@@ -32,6 +35,7 @@ public class Player extends GameObject {
     public Player(float x, float y) {
         super(x, y, 32f, 32f, 200f, Color.BLUE);
         setSpriteSize(52f, 52f); // Proporsi 1:1 presisi dengan tile 360x364
+        clampToArena();
     }
 
     @Override
@@ -71,6 +75,7 @@ public class Player extends GameObject {
 
         this.x += dx * this.speed * speedMultiplier;
         this.y += dy * this.speed * speedMultiplier;
+        clampToArena();
     }
 
     public void dash(float dx, float dy) {
@@ -120,29 +125,7 @@ public class Player extends GameObject {
             return;
         }
 
-        float centerX = this.x + (this.width / 2f);
-        float centerY = this.y + (this.height / 2f);
-
-        float dirX = targetX - centerX;
-        float dirY = targetY - centerY;
-        float length = (float) Math.hypot(dirX, dirY);
-
-        if (length > 0f) {
-            dirX /= length;
-            dirY /= length;
-        } else {
-            dirX = lastX;
-            dirY = lastY;
-        }
-
-        float bulletSpeed = 400f;
-        float vx = dirX * bulletSpeed;
-        float vy = dirY * bulletSpeed;
-
-        float spawnX = centerX - 8f;
-        float spawnY = centerY - 8f;
-
-        projectileManager.spawnPlayerProjectile(spawnX, spawnY, vx, vy, this.damage);
+        shootingStrategy.shoot(this, projectileManager, targetX, targetY);
         shootTimer = shootCooldown;
     }
 
@@ -161,13 +144,46 @@ public class Player extends GameObject {
     }
 
     public int getHp() { return hp; }
-    public void setHp(int hp) { this.hp = hp; }
+    public void setHp(int hp) { this.hp = Math.max(0, Math.min(hp, maxHp)); }
+    public int getMaxHp() { return maxHp; }
+    public void setMaxHp(int maxHp) {
+        if (maxHp > 0) {
+            this.maxHp = maxHp;
+            if (this.hp > this.maxHp) {
+                this.hp = this.maxHp;
+            }
+        }
+    }
     public int getDamage() { return damage; }
     public void setDamage(int damage) { this.damage = damage; }
+    public float getSpeed() { return speed; }
+    public void setSpeed(float speed) {
+        if (speed > 0f) {
+            this.speed = speed;
+        }
+    }
+    public ShootingStrategy getShootingStrategy() { return shootingStrategy; }
+    public void setShootingStrategy(ShootingStrategy shootingStrategy) {
+        if (shootingStrategy != null) {
+            this.shootingStrategy = shootingStrategy;
+        }
+    }
     public int getExp() { return exp; }
     public void setExp(int exp) { this.exp = exp; }
     public float getShootCooldown() { return shootCooldown; }
     public void setShootCooldown(float shootCooldown) { this.shootCooldown = Math.max(0.05f, shootCooldown); }
     public boolean isDashing() { return isDashing; }
     public float getDashCooldownTimer() { return dashCooldownTimer; }
+
+    @Override
+    public void setX(float x) {
+        super.setX(x);
+        clampToArena();
+    }
+
+    @Override
+    public void setY(float y) {
+        super.setY(y);
+        clampToArena();
+    }
 }

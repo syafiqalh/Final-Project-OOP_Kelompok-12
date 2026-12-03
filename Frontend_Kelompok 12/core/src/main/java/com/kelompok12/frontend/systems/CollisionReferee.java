@@ -88,7 +88,7 @@ public class CollisionReferee {
             int damage = projectile.getDamage();
             projectile.destroy();
             enemy.takeDamage(damage);
-            if (!enemy.isAlive()) entities.add(EntityFactory.createExp(enemy.getX()+15, enemy.getY()+15, 10));
+            if (!enemy.isAlive()) entities.add(EntityFactory.createExp(enemy.getX()+15, enemy.getY()+15, 5));
             System.out.println("enemy ditembak");
             AudioManager.getInstance().playSfx("hit");
 
