@@ -2,11 +2,7 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="51bb3e8e-72fa-431a-8405-1f7e0a3189a4" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/../Frontend_Kelompok 12/core/src/main/java/com/kelompok12/frontend/Main.java" beforeDir="false" afterPath="$PROJECT_DIR$/../Frontend_Kelompok 12/core/src/main/java/com/kelompok12/frontend/Main.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Frontend_Kelompok 12/core/src/main/java/com/kelompok12/frontend/systems/CollisionReferee.java" beforeDir="false" afterPath="$PROJECT_DIR$/../Frontend_Kelompok 12/core/src/main/java/com/kelompok12/frontend/systems/CollisionReferee.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Frontend_Kelompok 12/core/src/main/java/com/kelompok12/frontend/systems/ProjectileManager.java" beforeDir="false" afterPath="$PROJECT_DIR$/../Frontend_Kelompok 12/core/src/main/java/com/kelompok12/frontend/systems/ProjectileManager.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/src/main/resources/application.properties" beforeDir="false" afterPath="$PROJECT_DIR$/backend/src/main/resources/application.properties" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
