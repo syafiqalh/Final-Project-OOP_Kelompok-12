@@ -81,6 +81,7 @@ public class CollisionReferee {
             enemy.takeDamage(damage);
             if (!enemy.isAlive()) entities.add(EntityFactory.createExp(enemy.getX()+15, enemy.getY()+15, 10));
             System.out.println("enemy ditembak");
+            AudioManager.getInstance().playSfx("hit");
 
             projectile.onCollision(enemy);
             enemy.onCollision(projectile);
@@ -110,6 +111,7 @@ public class CollisionReferee {
         if (player.getHitbox().overlaps(exp.getHitbox())) {
             player.setExp(player.getExp() + exp.getAmount());
             exp.destroy();
+            System.out.println("exp diambil");
             return true;
         }
         return false;

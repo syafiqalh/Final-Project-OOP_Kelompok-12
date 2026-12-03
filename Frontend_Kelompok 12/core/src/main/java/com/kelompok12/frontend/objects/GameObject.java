@@ -51,8 +51,6 @@ public abstract class GameObject implements Collidable{
 
     @Override
     public void onCollision(Collidable other) {
-        // Test only
-        System.out.println(this + "collides with" + other);
     }
 
     public void update(float delta) {

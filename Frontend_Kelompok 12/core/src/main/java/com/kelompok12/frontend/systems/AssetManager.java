@@ -1,5 +1,3 @@
-
-// PERUBAHAN: Package game kelompok
 package com.kelompok12.frontend.systems;
 
 import com.badlogic.gdx.Gdx;
@@ -42,6 +40,13 @@ public class AssetManager {
 
     public void registerRegion(String key, TextureRegion region) {
         textureRegionMap.put(key, region);
+    }
+
+    public void registerRegion(String key, String filename) {
+        Texture tex = loadTexture(filename);
+        if (tex != null) {
+            textureRegionMap.put(key, new TextureRegion(tex));
+        }
     }
 
     public void registerRegionFromSheet(String key, String filename, int tileWidth, int tileHeight, int row, int col) {
@@ -106,6 +111,7 @@ public class AssetManager {
     }
 
     public void init() {
+        registerRegion("map", "map.jpg");
         registerAnimationFromSheet("buzzer_down", "Buzzer.png", 80, 92, 0, 0, 4, 1f / 12f, Animation.PlayMode.LOOP);
         registerAnimationFromSheet("buzzer_up", "Buzzer.png", 80, 92, 1, 0, 4, 1f / 12f, Animation.PlayMode.LOOP);
         registerAnimationFromSheet("buzzer_right", "Buzzer.png", 80, 92, 2, 0, 4, 1f / 12f, Animation.PlayMode.LOOP);
@@ -125,6 +131,73 @@ public class AssetManager {
         registerAnimationFromSheet("satgas_attack_up", "Satgas.png", 64, 91, 5, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
         registerAnimationFromSheet("satgas_attack_right", "Satgas.png", 64, 91, 6, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
         registerAnimationFromSheet("satgas_attack_left", "Satgas.png", 64, 91, 7, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
+
+        // Nanti cukup tambahkan ini di AssetManager.java:
+        registerAnimationFromSheet("player_down", "Player.png", 360, 364, 0, 0, 4, 1f / 8f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("player_up", "Player.png", 360, 364, 1, 0, 4, 1f / 8f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("player_right", "Player.png", 360, 364, 2, 0, 4, 1f / 8f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("player_left", "Player.png", 360, 364, 3, 0, 4, 1f / 8f, Animation.PlayMode.LOOP);
+
+        // Animasi Tembak / Serang Player (Baris 4 - 7)
+        registerAnimationFromSheet("player_shoot_down", "Player.png", 360, 364, 4, 0, 4, 1f / 8f, Animation.PlayMode.NORMAL);
+        registerAnimationFromSheet("player_shoot_up", "Player.png", 360, 364, 5, 0, 4, 1f / 8f, Animation.PlayMode.NORMAL);
+        registerAnimationFromSheet("player_shoot_right", "Player.png", 360, 364, 6, 0, 4, 1f / 8f, Animation.PlayMode.NORMAL);
+        registerAnimationFromSheet("player_shoot_left", "Player.png", 360, 364, 7, 0, 4, 1f / 8f, Animation.PlayMode.NORMAL);
+
+        registerRegion("bullet_player", "bullet_player.png");
+    }
+    // Masukkan method ini ke dalam class AssetManager:
+    // Masukkan method ini ke dalam class AssetManager:
+    public void initHUD() {
+        // 1. Potong score_and_timer.png (11 karakter horizontal: 0-9 dan ':')
+        Texture timerTex = loadTexture("score_and_timer.png");
+        if (timerTex != null) {
+            int totalW = timerTex.getWidth();
+            int h = timerTex.getHeight();
+            for (int i = 0; i < 11; i++) {
+                int x = i * totalW / 11;
+                int nextX = (i + 1) * totalW / 11;
+                int w = nextX - x;
+                String key = (i < 10) ? ("digit_" + i) : "digit_colon";
+                registerRegion(key, new TextureRegion(timerTex, x, 0, w, h));
+            }
+        }
+
+        // 2. Potong player_hp.png (3 hati horizontal: Full, Half, Empty)
+        Texture heartsTex = loadTexture("player_hp.png");
+        if (heartsTex != null) {
+            int totalW = heartsTex.getWidth();
+            int h = heartsTex.getHeight();
+            for (int i = 0; i < 3; i++) {
+                int x = i * totalW / 3;
+                int nextX = (i + 1) * totalW / 3;
+                int w = nextX - x;
+                String key = (i == 0) ? "heart_full" : (i == 1 ? "heart_half" : "heart_empty");
+                registerRegion(key, new TextureRegion(heartsTex, x, 0, w, h));
+            }
+        }
+
+        // 3. Potong boss_hp.png (Kiri: Frame, Kanan: Fill bar merah)
+        Texture bossTex = loadTexture("boss_hp.png");
+        if (bossTex != null) {
+            int halfW = bossTex.getWidth() / 2;
+            int h = bossTex.getHeight();
+            registerRegion("boss_bar_frame", new TextureRegion(bossTex, 0, 0, halfW, h));
+            registerRegion("boss_bar_fill", new TextureRegion(bossTex, halfW, 0, halfW, h));
+        }
+
+        // 4. Potong exp_progression.png (5 baris vertikal: 0%, 25%, 50%, 75%, 100%)
+        Texture expTex = loadTexture("exp_progression.png");
+        if (expTex != null) {
+            int totalH = expTex.getHeight();
+            int w = expTex.getWidth();
+            for (int i = 0; i < 5; i++) {
+                int y = i * totalH / 5;
+                int nextY = (i + 1) * totalH / 5;
+                int h = nextY - y;
+                registerRegion("exp_stage_" + i, new TextureRegion(expTex, 0, y, w, h));
+            }
+        }
     }
 
     public void dispose() {
