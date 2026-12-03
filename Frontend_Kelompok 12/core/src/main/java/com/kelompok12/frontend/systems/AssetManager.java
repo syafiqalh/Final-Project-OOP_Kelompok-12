@@ -119,8 +119,8 @@ public class AssetManager {
 
         registerAnimationFromSheet("satgas_down", "Satgas.png", 64, 91, 0, 0, 4, 1f / 12f, Animation.PlayMode.LOOP);
         registerAnimationFromSheet("satgas_up", "Satgas.png", 64, 91, 1, 0, 4, 1f / 12f, Animation.PlayMode.LOOP);
-        registerAnimationFromSheet("satgas_right", "Satgas.png", 64, 91, 2, 0, 4, 1f / 12f, Animation.PlayMode.LOOP);
-        registerAnimationFromSheet("satgas_left", "Satgas.png", 64, 91, 3, 0, 4, 1f / 12f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("satgas_left", "Satgas.png", 64, 91, 2, 0, 4, 1f / 12f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("satgas_right", "Satgas.png", 64, 91, 3, 0, 4, 1f / 12f, Animation.PlayMode.LOOP);
 
         registerAnimationFromSheet("buzzer_attack_down", "Buzzer.png", 80, 92, 4, 0, 3, 1f / 12f, Animation.PlayMode.NORMAL);
         registerAnimationFromSheet("buzzer_attack_up", "Buzzer.png", 80, 92, 5, 0, 3, 1f / 12f, Animation.PlayMode.NORMAL);
@@ -129,8 +129,8 @@ public class AssetManager {
 
         registerAnimationFromSheet("satgas_attack_down", "Satgas.png", 64, 91, 4, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
         registerAnimationFromSheet("satgas_attack_up", "Satgas.png", 64, 91, 5, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
-        registerAnimationFromSheet("satgas_attack_right", "Satgas.png", 64, 91, 6, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
-        registerAnimationFromSheet("satgas_attack_left", "Satgas.png", 64, 91, 7, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
+        registerAnimationFromSheet("satgas_attack_left", "Satgas.png", 64, 91, 6, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
+        registerAnimationFromSheet("satgas_attack_right", "Satgas.png", 64, 91, 7, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
 
         // Nanti cukup tambahkan ini di AssetManager.java:
         registerAnimationFromSheet("player_down", "Player.png", 360, 364, 0, 0, 4, 1f / 8f, Animation.PlayMode.LOOP);
@@ -145,6 +145,7 @@ public class AssetManager {
         registerAnimationFromSheet("player_shoot_left", "Player.png", 360, 364, 7, 0, 4, 1f / 8f, Animation.PlayMode.NORMAL);
 
         registerRegion("bullet_player", "bullet_player.png");
+        registerRegion("bullet", "libgdx.png");
     }
     // Masukkan method ini ke dalam class AssetManager:
     // Masukkan method ini ke dalam class AssetManager:

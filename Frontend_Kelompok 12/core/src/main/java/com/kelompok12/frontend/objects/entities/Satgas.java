@@ -1,28 +1,20 @@
-package com.kelompok12.frontend.objects.enemies;
+package com.kelompok12.frontend.objects.entities;
 
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.Animation;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.kelompok12.frontend.objects.Player;
-import com.kelompok12.frontend.objects.patterns.EnemyAttackPattern;
-import com.kelompok12.frontend.objects.patterns.attackStrategy.BuzzerAttack;
-import com.kelompok12.frontend.objects.patterns.movementStrategy.BuzzerGerak;
-import com.kelompok12.frontend.objects.patterns.movementStrategy.EntityMovementPattern;
+import com.kelompok12.frontend.objects.strategies.EnemyStrategy;
 import com.kelompok12.frontend.systems.AssetManager;
 
-public class Buzzer extends Enemy {
+public class Satgas extends Enemy {
     private Player target;
-    private EntityMovementPattern movementPattern;
-    private EnemyAttackPattern attackPattern;
     private String currentDir = "down";
 
-    public Buzzer(String name, int hp, float x, float y, Player target) {
-        super(x, y, 62f, 89f, Color.RED, name, hp);
-        setSpriteSize(80f, 92f);
+    public Satgas(String name, int hp, float x, float y, Player target, EnemyStrategy enemyStrategy) {
+        super(x, y, 36f, 52f, Color.RED, name, hp);
         this.target = target;
-        this.movementPattern = new BuzzerGerak(target, speed, 55f);
-        this.attackPattern = new BuzzerAttack(57f, 10, 0.75f);
+        this.speed = 80f;
+        this.enemyStrategy = enemyStrategy;
     }
 
     @Override
@@ -33,17 +25,12 @@ public class Buzzer extends Enemy {
         super.update(delta);
         float oldX = getX();
         float oldY = getY();
-        boolean wasAttacking = attackPattern.isAttacking();
-        attackPattern.update(this, target, delta);
-        if (!attackPattern.isAttacking()) {
-            movementPattern.move(this, delta);
-        }
-        if (attackPattern.isAttacking()) {
-            if (!wasAttacking) {
-                float dx = target.getX() + target.getWidth() / 2f - (getX() + getWidth() / 2f);
-                float dy = target.getY() + target.getHeight() / 2f - (getY() + getHeight() / 2f);
-                updateDirection(dx, dy);
-            }
+
+        enemyStrategy.update(this, target, delta);
+        if (enemyStrategy.isAttacking()) {
+            float dx = target.getX() + target.getWidth() / 2f - (getX() + getWidth() / 2f);
+            float dy = target.getY() + target.getHeight() / 2f - (getY() + getHeight() / 2f);
+            updateDirection(dx, dy);
             updateAttackAnimation();
         } else {
             float dx = getX() - oldX;
@@ -56,6 +43,7 @@ public class Buzzer extends Enemy {
         if (dx == 0f && dy == 0f) {
             return;
         }
+
         if (Math.abs(dx) >= Math.abs(dy)) {
             if (dx > 0f) {
                 currentDir = "right";
@@ -76,15 +64,15 @@ public class Buzzer extends Enemy {
 
         if (dx != 0f || dy != 0f) {
             updateDirection(dx, dy);
-            Animation<TextureRegion> anim =
-                assets.getAnimation("buzzer_" + currentDir);
+            Animation<TextureRegion> anim = assets.getAnimation("satgas_" + currentDir);
+
             if (anim != null) {
                 setAnimation(anim);
                 stateTime += delta;
             }
         } else {
             setAnimation(null);
-            TextureRegion idleSprite = assets.getTextureRegion("buzzer_" + currentDir);
+            TextureRegion idleSprite = assets.getTextureRegion("satgas_" + currentDir);
             setSprite(idleSprite);
             stateTime = 0f;
         }
@@ -92,10 +80,11 @@ public class Buzzer extends Enemy {
 
     private void updateAttackAnimation() {
         AssetManager assets = AssetManager.getInstance();
-        Animation<TextureRegion> anim = assets.getAnimation("buzzer_attack_" + currentDir);
+        Animation<TextureRegion> anim = assets.getAnimation("satgas_attack_" + currentDir);
+
         if (anim != null) {
             setAnimation(anim);
-            setStateTime(attackPattern.getAttackTime());
+            setStateTime(enemyStrategy.getAttackTime());
         }
     }
 }

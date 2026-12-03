@@ -20,6 +20,7 @@ public class Projectile extends GameObject {
         float calculatedAngle = (float) Math.toDegrees(Math.atan2(vy, vx));
         if (calculatedAngle < 0) calculatedAngle += 360f;
         this.angle = calculatedAngle;
+        this.damage = damage;
     }
 
     @Override

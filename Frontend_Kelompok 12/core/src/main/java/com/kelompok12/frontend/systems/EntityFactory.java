@@ -1,11 +1,13 @@
 package com.kelompok12.frontend.systems;
 
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.kelompok12.frontend.objects.EXP;
-import com.kelompok12.frontend.objects.Player;
-import com.kelompok12.frontend.objects.enemies.Boss;
-import com.kelompok12.frontend.objects.enemies.Buzzer;
-import com.kelompok12.frontend.objects.enemies.Satgas;
+import com.kelompok12.frontend.objects.items.EXP;
+import com.kelompok12.frontend.objects.entities.Player;
+import com.kelompok12.frontend.objects.entities.Boss;
+import com.kelompok12.frontend.objects.entities.Buzzer;
+import com.kelompok12.frontend.objects.entities.Satgas;
+import com.kelompok12.frontend.objects.strategies.BuzzerChaseStrategy;
+import com.kelompok12.frontend.objects.strategies.SatgasRangedStrategy;
 import com.kelompok12.frontend.projectiles.Projectile;
 import com.kelompok12.frontend.projectiles.ProjectileType;
 
@@ -22,22 +24,24 @@ public class EntityFactory {
     }
 
     public static Buzzer createBuzzer(float x, float y, Player target) {
-        return createBuzzer("Rakyat Biasa Terbius", 45, x, y, target);
+        return createBuzzer("Rakyat Biasa Terbius", 40, x, y, target);
     }
 
     public static Buzzer createBuzzer(String name, int hp, float x, float y, Player target) {
-        Buzzer buzzer = new Buzzer(name, hp, x, y, target);
+        BuzzerChaseStrategy strategy = new BuzzerChaseStrategy(10, 0.75f);
+        Buzzer buzzer = new Buzzer(name, hp, x, y, target, strategy);
         TextureRegion idleSprite = AssetManager.getInstance().getTextureRegion("buzzer_down");
         buzzer.setSprite(idleSprite);
         return buzzer;
     }
 
-    public static Satgas createSatgas(float x, float y) {
-        return createSatgas("Satgas MBG", 75, x, y);
+    public static Satgas createSatgas(float x, float y, Player target, ProjectileManager projectileManager) {
+        return createSatgas("Satgas MBG", 70, x, y, target, projectileManager);
     }
 
-    public static Satgas createSatgas(String name, int hp, float x, float y) {
-        Satgas satgas = new Satgas(name, hp, x, y);
+    public static Satgas createSatgas(String name, int hp, float x, float y, Player target, ProjectileManager projectileManager) {
+        SatgasRangedStrategy strategy = new SatgasRangedStrategy(12, 2.5f, projectileManager);
+        Satgas satgas = new Satgas(name, hp, x, y, target, strategy);
         TextureRegion idleSprite = AssetManager.getInstance().getTextureRegion("satgas_down");
         satgas.setSprite(idleSprite);
         return satgas;
@@ -61,7 +65,15 @@ public class EntityFactory {
     }
 
     public static Projectile createEnemyProjectile(float x, float y, float vx, float vy, int damage) {
-        return new Projectile(x, y, vx, vy, ProjectileType.BULLET, damage);
+        Projectile projectile = new Projectile(x, y, vx, vy, ProjectileType.BULLET, damage);
+        projectile.setHitbox(10f, 10f);
+        TextureRegion bulletSprite = AssetManager.getInstance().getTextureRegion("bullet");
+
+        if (bulletSprite != null) {
+            projectile.setSprite(bulletSprite);
+        }
+
+        return projectile;
     }
 
     public static Projectile createProjectile(float x, float y, float vx, float vy, ProjectileType type, int damage) {

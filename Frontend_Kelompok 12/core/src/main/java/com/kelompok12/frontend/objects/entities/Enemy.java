@@ -1,15 +1,16 @@
 
-package com.kelompok12.frontend.objects.enemies;
+package com.kelompok12.frontend.objects.entities;
 
 import com.badlogic.gdx.graphics.Color;
 import com.kelompok12.frontend.objects.GameObject;
-import com.kelompok12.frontend.systems.EntityFactory;
+import com.kelompok12.frontend.objects.strategies.EnemyStrategy;
 
 public class Enemy extends GameObject {
 
     protected String name;
     protected int hp;
     protected int maxHP;
+    protected EnemyStrategy enemyStrategy;
 
     public Enemy(String name, int hp, float x, float y) {
         super(x, y, 32f, 32f, 100f, Color.RED);
@@ -58,6 +59,10 @@ public class Enemy extends GameObject {
 
     public int getMaxHP() {
         return maxHP;
+    }
+
+    public float getSpeed() {
+        return speed;
     }
 
     public boolean isAlive() {

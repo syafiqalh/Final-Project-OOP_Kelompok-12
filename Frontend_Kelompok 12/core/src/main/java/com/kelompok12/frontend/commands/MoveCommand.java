@@ -1,6 +1,6 @@
 package com.kelompok12.frontend.commands;
 
-import com.kelompok12.frontend.objects.Player;
+import com.kelompok12.frontend.objects.entities.Player;
 import com.kelompok12.frontend.systems.ProjectileManager;
 
 public class MoveCommand implements Command {

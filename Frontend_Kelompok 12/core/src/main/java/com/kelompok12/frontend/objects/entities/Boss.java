@@ -1,4 +1,4 @@
-package com.kelompok12.frontend.objects.enemies;
+package com.kelompok12.frontend.objects.entities;
 
 public class Boss extends Enemy {
 
