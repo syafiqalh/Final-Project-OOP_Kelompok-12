@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import java.util.ArrayList;
 import java.util.List;
+import com.kelompok12.frontend.core.GameViewport;
 
 public class InputHandler {
 
@@ -56,8 +57,8 @@ public class InputHandler {
 
 
         if (Gdx.input.isButtonPressed(keyShoot)) {
-            float mouseX = Gdx.input.getX();
-            float mouseY = Gdx.graphics.getHeight() - Gdx.input.getY();
+            float mouseX = GameViewport.mouseX();
+            float mouseY = GameViewport.mouseY();
             shootCommand.setTarget(mouseX, mouseY);
             activeCommands.add(shootCommand);
         }

@@ -1,0 +1,292 @@
+package com.kelompok12.frontend.systems;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.kelompok12.frontend.commands.Command;
+import com.kelompok12.frontend.commands.InputHandler;
+import com.kelompok12.frontend.commands.ShootCommand;
+import com.kelompok12.frontend.objects.GameObject;
+import com.kelompok12.frontend.objects.entities.Boss;
+import com.kelompok12.frontend.objects.entities.Enemy;
+import com.kelompok12.frontend.objects.entities.Player;
+import com.kelompok12.frontend.observers.EventBus;
+import com.kelompok12.frontend.projectiles.Projectile;
+import com.kelompok12.frontend.states.GameState;
+import com.kelompok12.frontend.states.LevelUpState;
+import com.kelompok12.frontend.states.PausedState;
+import com.kelompok12.frontend.states.WaveRunningState;
+import com.kelompok12.frontend.ui.GameHUD;
+import com.kelompok12.frontend.ui.OverlayModal;
+import com.kelompok12.frontend.upgrades.UpgradeType;
+import com.kelompok12.frontend.core.GameViewport;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+
+
+
+public class StageFacade {
+    private static final int MAX_WAVE = 5;
+    private static final int EXP_PER_LEVEL = 50;
+    private static final int UPGRADE_CHOICES = 3;
+    private static final int SCORE_PER_ENEMY = 100;
+    private static final float BOSS_BGM_TIME = 60f;
+    private static final float OUT_OF_BOUNDS_MARGIN = 100f;
+
+    private final SpriteBatch batch;
+    private final ShapeRenderer shapeRenderer;
+    private final CollisionReferee collisionReferee;
+    private final ProjectileManager projectileManager;
+    private final InputHandler inputHandler;
+    private final WaveDirector waveDirector;
+    private final GameHUD gameHUD;
+    private final OverlayModal upgradeModal;
+
+    // Dunia game
+    private final List<GameObject> entities = new ArrayList<>();
+    private final List<Enemy> enemies = new ArrayList<>();
+    private final Player player;
+
+    // Status
+    private int score = 0;
+    private int currentLevel = 1;
+    private boolean bossBgmPlayed = false;
+
+    // State Pattern
+    private final GameState waveRunningState;
+    private final GameState levelUpState;
+    private final GameState pausedState;
+    private GameState currentState;
+
+    public StageFacade() {
+        batch = new SpriteBatch();
+        shapeRenderer = new ShapeRenderer();
+
+        AssetManager.getInstance().init();
+        AssetManager.getInstance().initHUD();
+
+        collisionReferee = new CollisionReferee();
+        projectileManager = new ProjectileManager();
+        inputHandler = new InputHandler();
+        projectileManager.setEntities(entities);
+
+        // HUD (Observer) harus dibuat sebelum event pertama dikirim
+        gameHUD = new GameHUD();
+        upgradeModal = new OverlayModal();
+
+        player = EntityFactory.createPlayer(160f, 220f);
+        entities.add(player);
+        waveDirector = new WaveDirector(player, entities, enemies, projectileManager);
+
+        EventBus.notifyPlayerHp(player.getHp(), player.getMaxHp());
+        EventBus.notifyScore(score);
+        EventBus.notifyWave(waveDirector.getCurrentWave(), MAX_WAVE);
+        EventBus.notifyExp(player.getExp(), currentLevel * EXP_PER_LEVEL, currentLevel);
+
+        initAudio();
+
+        waveRunningState = new WaveRunningState(this);
+        levelUpState = new LevelUpState(this);
+        pausedState = new PausedState(this);
+        currentState = waveRunningState;
+    }
+
+    private void initAudio() {
+        AudioManager audio = AudioManager.getInstance();
+        audio.loadBgm("backsound", "backsound.mp3");
+        audio.loadBgm("boss_bgm", "oke gas oke gas.mp3");
+        audio.loadSfx("shoot", "player_shoot.mp3");
+        audio.loadSfx("hit", "enemy_hit.mp3");
+        audio.playBgm("backsound");
+    }
+
+    // ===================== API publik (Facade) =====================
+
+    public void update(float delta) {
+        currentState.update(delta);
+    }
+
+    public void render(float delta) {
+        ScreenUtils.clear(0f, 0f, 0f, 1f);   // area letterbox jadi hitam
+        GameViewport.apply();
+
+        batch.setProjectionMatrix(GameViewport.combined());
+        shapeRenderer.setProjectionMatrix(GameViewport.combined());
+
+        batch.begin();
+        TextureRegion map = AssetManager.getInstance().getTextureRegion("map");
+        if (map != null) {
+            batch.draw(map, 0, 0, GameViewport.WORLD_WIDTH, GameViewport.WORLD_HEIGHT);
+        }
+        for (GameObject obj : entities) {
+            if (obj.isActive() && !(obj instanceof Projectile)
+                && (obj.getSprite() != null || obj.getAnimation() != null)) {
+                obj.render(batch);
+            }
+        }
+        projectileManager.render(batch);
+        batch.end();
+
+        shapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        for (GameObject obj : entities) {
+            if (obj.isActive() && !(obj instanceof Projectile)
+                && obj.getSprite() == null && obj.getAnimation() == null) {
+                obj.render(shapeRenderer);
+            }
+        }
+        shapeRenderer.end();
+
+        gameHUD.render(delta);
+        currentState.renderOverlay(GameViewport.WORLD_WIDTH, GameViewport.WORLD_HEIGHT);
+    }
+
+    public void dispose() {
+        batch.dispose();
+        shapeRenderer.dispose();
+        gameHUD.dispose();
+        upgradeModal.dispose();
+        AssetManager.getInstance().dispose();
+        AudioManager.getInstance().dispose();
+    }
+
+    // ===================== API untuk GameState =====================
+
+    public void changeState(GameState next) {
+        this.currentState = next;
+    }
+
+    public GameState getWaveRunningState() { return waveRunningState; }
+    public GameState getLevelUpState()     { return levelUpState; }
+    public GameState getPausedState()      { return pausedState; }
+
+    /** Satu langkah game loop: timer/wave, input, proyektil, update entitas, tabrakan, cleanup. */
+    public void runSimulation(float delta) {
+        updateWaveAndMusic(delta);
+        handlePlayerInput(delta);
+        updateEntities(delta);
+
+        collisionReferee.resolveCollisions(entities);
+        EventBus.notifyPlayerHp(player.getHp(), player.getMaxHp());
+
+        Boss boss = waveDirector.getActiveBoss();
+        if (boss != null) {
+            EventBus.notifyBossHp(boss.getHp(), boss.getMaxHP(), 1);
+        }
+
+        cleanupEntities();
+    }
+
+    /** Cek EXP; jika naik level, tampilkan modal upgrade. @return true jika naik level. */
+    public boolean tryLevelUp() {
+        int maxExp = currentLevel * EXP_PER_LEVEL;
+        boolean leveledUp = false;
+        if (player.getExp() >= maxExp) {
+            player.setExp(player.getExp() - maxExp);
+            currentLevel++;
+            upgradeModal.showUpgrades(
+                UpgradeType.getRandomOptions(player, currentLevel, UPGRADE_CHOICES));
+            leveledUp = true;
+        }
+        EventBus.notifyExp(player.getExp(), currentLevel * EXP_PER_LEVEL, currentLevel);
+        return leveledUp;
+    }
+
+    /** @return true jika pemain sudah memilih upgrade (modal ditutup). */
+    public boolean applyChosenUpgrade() {
+        UpgradeType chosen = upgradeModal.handleClick(
+            GameViewport.WORLD_WIDTH, GameViewport.WORLD_HEIGHT);
+        if (chosen == null) {
+            return false;
+        }
+        chosen.apply(player);
+        EventBus.notifyPlayerHp(player.getHp(), player.getMaxHp());
+        upgradeModal.hide();
+        return true;
+    }
+
+    public void renderUpgradeModal(float screenWidth, float screenHeight) {
+        if (upgradeModal.isVisible()) {
+            upgradeModal.render(screenWidth, screenHeight);
+        }
+    }
+
+    // ===================== Detail internal =====================
+
+    private void updateWaveAndMusic(float delta) {
+        if (waveDirector.isTimeUp()) {
+            return;
+        }
+        waveDirector.update(delta);
+        float timeLeft = waveDirector.getTimeRemaining();
+        if (timeLeft <= 0f) {
+            AudioManager.getInstance().stopBgm();
+        } else if (!bossBgmPlayed && timeLeft <= BOSS_BGM_TIME) {
+            AudioManager.getInstance().playBgm("boss_bgm");
+            bossBgmPlayed = true;
+        }
+    }
+
+    private void handlePlayerInput(float delta) {
+        List<Command> commands = inputHandler.handleInput(delta);
+        for (Command command : commands) {
+            command.execute(player, projectileManager);
+        }
+
+        boolean moving = Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.S)
+            || Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.D);
+        player.updateAnimationState(delta, moving);
+
+        if (player.isActive() && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
+            new ShootCommand().execute(player, projectileManager);
+        }
+    }
+
+    private void updateEntities(float delta) {
+        projectileManager.update(delta, GameViewport.WORLD_WIDTH, GameViewport.WORLD_HEIGHT);
+
+        for (Projectile p : projectileManager.getActivePlayerProjectiles()) {
+            if (!entities.contains(p)) entities.add(p);
+        }
+        for (Projectile p : projectileManager.getActiveEnemyProjectiles()) {
+            if (!entities.contains(p)) entities.add(p);
+        }
+
+        for (int i = 0; i < entities.size(); i++) {
+            GameObject obj = entities.get(i);
+            if (obj.isActive() && !(obj instanceof Projectile)) {
+                obj.update(delta);
+            }
+        }
+    }
+
+    private void cleanupEntities() {
+        Iterator<GameObject> it = entities.iterator();
+        while (it.hasNext()) {
+            GameObject obj = it.next();
+            if (!obj.isActive() || isOutOfBounds(obj)) {
+                if (obj instanceof Enemy) {
+                    enemies.remove(obj);
+                    score += SCORE_PER_ENEMY;
+                    EventBus.notifyScore(score);
+                }
+                if (obj instanceof Projectile) {
+                    obj.destroy();
+                }
+                it.remove();
+            }
+        }
+    }
+
+    private boolean isOutOfBounds(GameObject obj) {
+        if (!(obj instanceof Projectile)) return false;
+        return obj.getX() < -OUT_OF_BOUNDS_MARGIN
+            || obj.getX() > GameViewport.WORLD_WIDTH + OUT_OF_BOUNDS_MARGIN
+            || obj.getY() < -OUT_OF_BOUNDS_MARGIN
+            || obj.getY() > GameViewport.WORLD_HEIGHT + OUT_OF_BOUNDS_MARGIN;
+    }
+}
