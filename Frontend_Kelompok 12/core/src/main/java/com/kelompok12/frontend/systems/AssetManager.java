@@ -145,7 +145,8 @@ public class AssetManager {
         registerAnimationFromSheet("player_shoot_left", "Player.png", 360, 364, 7, 0, 4, 1f / 8f, Animation.PlayMode.NORMAL);
 
         registerRegion("bullet_player", "bullet_player.png");
-        registerRegion("bullet", "libgdx.png");
+        registerRegion("bullet_enemy", "tray_mbg.png");
+        registerRegion("EXP", "EXP.png");
     }
     // Masukkan method ini ke dalam class AssetManager:
     // Masukkan method ini ke dalam class AssetManager:
