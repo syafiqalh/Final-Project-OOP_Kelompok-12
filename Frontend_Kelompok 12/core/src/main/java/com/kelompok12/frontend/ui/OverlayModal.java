@@ -10,6 +10,7 @@ import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.Align;
 import com.kelompok12.frontend.upgrades.UpgradeType;
+import com.kelompok12.frontend.core.GameViewport;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,6 +50,7 @@ public class OverlayModal {
             font = new BitmapFont();
         }
     }
+
 
     public void showUpgrades(List<UpgradeType> upgradeOptions) {
         options.clear();
@@ -101,8 +103,8 @@ public class OverlayModal {
             return null;
         }
         if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-            float mouseX = Gdx.input.getX();
-            float mouseY = screenHeight - Gdx.input.getY();
+            float mouseX = GameViewport.mouseX();
+            float mouseY = GameViewport.mouseY();
             return selectAt(mouseX, mouseY, screenWidth, screenHeight);
         }
         return null;
@@ -113,12 +115,14 @@ public class OverlayModal {
             return;
         }
         initRenderers();
+        shapeRenderer.setProjectionMatrix(GameViewport.combined());
+        batch.setProjectionMatrix(GameViewport.combined());
 
         float mouseX = -1f;
         float mouseY = -1f;
         if (Gdx.input != null) {
-            mouseX = Gdx.input.getX();
-            mouseY = screenHeight - Gdx.input.getY();
+            mouseX = GameViewport.mouseX();
+            mouseY = GameViewport.mouseY();
         }
 
         // Enable blending so backdropColor dims the paused arena underneath
