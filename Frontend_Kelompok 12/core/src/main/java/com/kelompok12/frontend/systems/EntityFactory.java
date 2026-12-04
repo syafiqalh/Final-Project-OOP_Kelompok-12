@@ -79,8 +79,8 @@ public class EntityFactory {
 
     public static Projectile createEnemyProjectile(float x, float y, float vx, float vy, int damage) {
         Projectile projectile = new Projectile(x, y, vx, vy, ProjectileType.BULLET, damage);
-        projectile.setHitbox(10f, 10f);
-        TextureRegion bulletSprite = AssetManager.getInstance().getTextureRegion("bullet");
+        projectile.setHitbox(20f, 20f);
+        TextureRegion bulletSprite = AssetManager.getInstance().getTextureRegion("bullet_enemy");
 
         if (bulletSprite != null) {
             projectile.setSprite(bulletSprite);
@@ -94,6 +94,11 @@ public class EntityFactory {
     }
 
     public static EXP createExp(float x, float y, int amount) {
-        return new EXP(x, y, amount);
+        EXP exp = new EXP(x, y, amount);
+        TextureRegion expSprite = AssetManager.getInstance().getTextureRegion("EXP");
+        if (expSprite != null) {
+            exp.setSprite(expSprite);
+        }
+        return exp;
     }
 }
