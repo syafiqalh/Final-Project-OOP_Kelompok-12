@@ -1,13 +1,11 @@
 package com.kelompok12.frontend.systems;
 
-import com.kelompok12.frontend.objects.entities.Satgas;
+import com.kelompok12.frontend.objects.entities.*;
 import com.kelompok12.frontend.objects.items.EXP;
 import com.kelompok12.frontend.objects.GameObject;
-import com.kelompok12.frontend.objects.entities.Player;
-import com.kelompok12.frontend.objects.entities.Buzzer;
-import com.kelompok12.frontend.objects.entities.Enemy;
 import com.kelompok12.frontend.projectiles.Projectile;
 import com.kelompok12.frontend.projectiles.ProjectileType;
+import com.kelompok12.frontend.upgrades.UpgradeType;
 
 import java.util.List;
 
@@ -102,6 +100,13 @@ public class CollisionReferee {
 
     public boolean handleProjectilePlayerCollision(Projectile projectile, Player player) {
 
+        if (projectile.getProjectileType() == ProjectileType.BULLETBOSS) {
+            return handleBossProjectilePlayerCollision(projectile, player);
+        }
+        if (projectile.getProjectileType() == ProjectileType.BULLETBOSS1) {
+            return handleBoss1ProjectilePlayerCollision(projectile, player);
+        }
+
         if (projectile.getProjectileType() != ProjectileType.BULLET) {
             return false;
         }
@@ -121,27 +126,74 @@ public class CollisionReferee {
         return false;
     }
 
-    public boolean handlePlayerEnemyCollision(Player player, Enemy enemy) {
-
-        if (enemy instanceof Buzzer || enemy instanceof Satgas) {
+    public boolean handleBossProjectilePlayerCollision(Projectile projectile, Player player) {
+        if (projectile.getProjectileType() != ProjectileType.BULLETBOSS) {
             return false;
         }
 
-        if (player.getHitbox().overlaps(enemy.getHitbox())) {
-            player.takeDamage(10);
+        if (projectile.getHitbox().overlaps(player.getHitbox())) {
+            int damage = projectile.getDamage();
+            projectile.destroy();
+            player.takeDamage(damage);
+
+            System.out.println("Player terkena peluru musuh. HP: " + player.getHp());
+
+            projectile.onCollision(player);
+            player.onCollision(projectile);
             return true;
         }
 
         return false;
     }
 
+    public boolean handleBoss1ProjectilePlayerCollision(Projectile projectile, Player player) {
+        if (projectile.getProjectileType() != ProjectileType.BULLETBOSS1) {
+            return false;
+        }
+
+        if (projectile.getHitbox().overlaps(player.getHitbox())) {
+            int damage = projectile.getDamage();
+            projectile.destroy();
+            player.takeDamage(damage);
+
+            System.out.println("Player terkena peluru musuh. HP: " + player.getHp());
+
+            projectile.onCollision(player);
+            player.onCollision(projectile);
+            return true;
+        }
+
+        return false;
+    }
+
+    public boolean handlePlayerEnemyCollision(Player player, Enemy enemy) {
+        if (player.hasUpgrade(UpgradeType.RAM_DASH) && enemy.getHitbox().overlaps(enemy.getHitbox()) && player.ram(enemy)) {
+            enemy.takeDamage(3 * player.getDamage());
+            if (!enemy.isAlive() && entities != null) {
+                entities.add(EntityFactory.createExp(enemy.getX() + 15, enemy.getY() + 15, 5));
+            }
+            AudioManager.getInstance().playSfx("hit");
+            return true;
+        }
+
+        if (enemy instanceof Buzzer || enemy instanceof Satgas || enemy instanceof Boss) {
+            return false;
+        }
+
+        if (player.getHitbox().overlaps(enemy.getHitbox())) {
+            player.takeDamage(1);
+            return true;
+        }
+
+        return false;
+    }
 
     public boolean handlePlayerExpCollision(Player player, EXP exp) {
 
         if (player.getHitbox().overlaps(exp.getHitbox())) {
             player.setExp(player.getExp() + exp.getAmount());
+            System.out.println("exp diambil: " + exp.getAmount());
             exp.destroy();
-            System.out.println("exp diambil");
             return true;
         }
         return false;

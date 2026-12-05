@@ -8,21 +8,20 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.kelompok12.frontend.observers.EventBus;
 import com.kelompok12.frontend.observers.GameObserver;
 import com.kelompok12.frontend.systems.AssetManager;
+import com.kelompok12.frontend.core.GameViewport;
 
 public class GameHUD implements GameObserver {
     private SpriteBatch batch;
     private BitmapFont font;
     private AssetManager assets;
 
-    // Data Status Game
     private int playerHp = 100;
     private int playerMaxHp = 100;
     private int score = 0;
-    private float timeRemaining = 300f; // 5 Menit
+    private float timeRemaining = 300f;
     private int wave = 1;
     private int maxWave = 5;
 
-    // Status Boss (Hanya muncul saat Wave 5)
     private boolean bossActive = false;
     private int bossHp = 350;
     private int bossMaxHp = 350;
@@ -43,9 +42,10 @@ public class GameHUD implements GameObserver {
     }
 
     public void render(float delta) {
-        float screenW = Gdx.graphics.getWidth();
-        float screenH = Gdx.graphics.getHeight();
+        float screenW = GameViewport.WORLD_WIDTH;
+        float screenH = GameViewport.WORLD_HEIGHT;
 
+        batch.setProjectionMatrix(GameViewport.combined());
         batch.begin();
 
         // 1. POJOK KIRI ATAS: SCORE & WAVE (MURNI TEKS)
