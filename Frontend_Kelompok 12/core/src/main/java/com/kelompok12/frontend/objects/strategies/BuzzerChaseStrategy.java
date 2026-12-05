@@ -2,6 +2,7 @@ package com.kelompok12.frontend.objects.strategies;
 
 import com.kelompok12.frontend.objects.entities.Enemy;
 import com.kelompok12.frontend.objects.entities.Player;
+import com.kelompok12.frontend.systems.AudioManager;
 
 public class BuzzerChaseStrategy implements EnemyStrategy {
     private static final float FRAME_DURATION = 1f / 12f;
@@ -83,6 +84,7 @@ public class BuzzerChaseStrategy implements EnemyStrategy {
 
             if (inRange(enemy, player)) {
                 player.takeDamage(damage);
+                AudioManager.getInstance().playSfx("enemy_melee");
                 System.out.println("Buzzer memukul. HP: " + player.getHp());
             }
         }

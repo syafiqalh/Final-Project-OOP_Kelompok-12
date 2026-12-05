@@ -56,6 +56,7 @@ public class ProjectileManager {
             projectile.init(x, y, vx, vy, ProjectileType.BULLET, damage);
         }
         activeEnemyProjectiles.add(projectile);
+        AudioManager.getInstance().playSfx("enemy_ranged");
         return projectile;
     }
 
