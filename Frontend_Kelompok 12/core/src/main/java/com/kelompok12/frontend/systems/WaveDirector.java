@@ -47,6 +47,7 @@ public class WaveDirector {
     private int currentBurstSize;
     private float burstGateY;
     private Boss activeBoss;
+    private List<Enemy> pendingBossMinions = new ArrayList<>();
 
     public WaveDirector(Player player, ProjectileManager projectileManager) {
         this(player, null, null, projectileManager);
@@ -79,10 +80,14 @@ public class WaveDirector {
 
         if (currentWave == maxWaves) {
             if (activeBoss == null) {
-                activeBoss = EntityFactory.createBoss("Presiden Tiran", 350, 304f, 360f);
+                activeBoss = EntityFactory.createBoss("Presiden Tiran", 350, 304f, 360f, player, projectileManager, this::summonBossBuzzer, this::summonBossSatgas);
                 EventBus.notifyBossHp(activeBoss.getHp(), activeBoss.getMaxHP(), 1);
                 addSpawned(activeBoss, spawned);
             }
+            for (Enemy minion : pendingBossMinions) {
+                addSpawned(minion, spawned);
+            }
+            pendingBossMinions.clear();
             return spawned;
         }
 
@@ -140,6 +145,34 @@ public class WaveDirector {
         }
         satgasRemaining--;
         return EntityFactory.createSatgas("Satgas MBG", satgasHp[waveIndex], satgasDamage[waveIndex], satgasCooldown[waveIndex], MathUtils.random(100f, 250f), x, burstGateY, player, projectileManager);
+    }
+
+    private void summonBossBuzzer() {
+        float x = gateX + MathUtils.random(-gateOffset, gateOffset);
+        float y;
+
+        if (MathUtils.randomBoolean()) {
+            y = topGateY;
+        } else {
+            y = bottomGateY;
+        }
+
+        Enemy buzzer = EntityFactory.createBuzzer(x, y, player);
+        pendingBossMinions.add(buzzer);
+    }
+
+    private void summonBossSatgas() {
+        float x = gateX + MathUtils.random(-gateOffset, gateOffset);
+        float y;
+
+        if (MathUtils.randomBoolean()) {
+            y = topGateY;
+        } else {
+            y = bottomGateY;
+        }
+
+        Enemy satgas = EntityFactory.createSatgas(x, y, player, projectileManager);
+        pendingBossMinions.add(satgas);
     }
 
     private void addSpawned(Enemy enemy, List<Enemy> spawned) {

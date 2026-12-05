@@ -1,11 +1,8 @@
 package com.kelompok12.frontend.systems;
 
-import com.kelompok12.frontend.objects.entities.Satgas;
+import com.kelompok12.frontend.objects.entities.*;
 import com.kelompok12.frontend.objects.items.EXP;
 import com.kelompok12.frontend.objects.GameObject;
-import com.kelompok12.frontend.objects.entities.Player;
-import com.kelompok12.frontend.objects.entities.Buzzer;
-import com.kelompok12.frontend.objects.entities.Enemy;
 import com.kelompok12.frontend.projectiles.Projectile;
 import com.kelompok12.frontend.projectiles.ProjectileType;
 import com.kelompok12.frontend.upgrades.UpgradeType;
@@ -103,7 +100,54 @@ public class CollisionReferee {
 
     public boolean handleProjectilePlayerCollision(Projectile projectile, Player player) {
 
+        if (projectile.getProjectileType() == ProjectileType.BULLETBOSS) {
+            return handleBossProjectilePlayerCollision(projectile, player);
+        }
+        if (projectile.getProjectileType() == ProjectileType.BULLETBOSS1) {
+            return handleBoss1ProjectilePlayerCollision(projectile, player);
+        }
+
         if (projectile.getProjectileType() != ProjectileType.BULLET) {
+            return false;
+        }
+
+        if (projectile.getHitbox().overlaps(player.getHitbox())) {
+            int damage = projectile.getDamage();
+            projectile.destroy();
+            player.takeDamage(damage);
+
+            System.out.println("Player terkena peluru musuh. HP: " + player.getHp());
+
+            projectile.onCollision(player);
+            player.onCollision(projectile);
+            return true;
+        }
+
+        return false;
+    }
+
+    public boolean handleBossProjectilePlayerCollision(Projectile projectile, Player player) {
+        if (projectile.getProjectileType() != ProjectileType.BULLETBOSS) {
+            return false;
+        }
+
+        if (projectile.getHitbox().overlaps(player.getHitbox())) {
+            int damage = projectile.getDamage();
+            projectile.destroy();
+            player.takeDamage(damage);
+
+            System.out.println("Player terkena peluru musuh. HP: " + player.getHp());
+
+            projectile.onCollision(player);
+            player.onCollision(projectile);
+            return true;
+        }
+
+        return false;
+    }
+
+    public boolean handleBoss1ProjectilePlayerCollision(Projectile projectile, Player player) {
+        if (projectile.getProjectileType() != ProjectileType.BULLETBOSS1) {
             return false;
         }
 
@@ -132,7 +176,7 @@ public class CollisionReferee {
             return true;
         }
 
-        if (enemy instanceof Buzzer || enemy instanceof Satgas) {
+        if (enemy instanceof Buzzer || enemy instanceof Satgas || enemy instanceof Boss) {
             return false;
         }
 
@@ -143,7 +187,6 @@ public class CollisionReferee {
 
         return false;
     }
-
 
     public boolean handlePlayerExpCollision(Player player, EXP exp) {
 

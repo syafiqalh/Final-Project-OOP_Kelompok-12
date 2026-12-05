@@ -6,8 +6,7 @@ import com.kelompok12.frontend.objects.entities.Player;
 import com.kelompok12.frontend.objects.entities.Boss;
 import com.kelompok12.frontend.objects.entities.Buzzer;
 import com.kelompok12.frontend.objects.entities.Satgas;
-import com.kelompok12.frontend.objects.strategies.BuzzerChaseStrategy;
-import com.kelompok12.frontend.objects.strategies.SatgasRangedStrategy;
+import com.kelompok12.frontend.objects.strategies.*;
 import com.kelompok12.frontend.projectiles.Projectile;
 import com.kelompok12.frontend.projectiles.ProjectileType;
 
@@ -60,12 +59,18 @@ public class EntityFactory {
         return satgas;
     }
 
-    public static Boss createBoss(float x, float y) {
-        return new Boss("Presiden Tiran", 150, x, y);
+    public static Boss createBoss(float x, float y, Player target, ProjectileManager projectileManager, Runnable summonBuzzer, Runnable summonSatgas) {
+        return createBoss("Presiden Tiran", 350, x, y, target, projectileManager, summonBuzzer, summonSatgas);
     }
 
-    public static Boss createBoss(String name, int hp, float x, float y) {
-        return new Boss(name, hp, x, y);
+    public static Boss createBoss(String name, int hp, float x, float y, Player target, ProjectileManager projectileManager, Runnable summonBuzzer, Runnable summonSatgas) {
+        BossPhase1Strategy strategy = new BossPhase1Strategy(projectileManager, summonBuzzer);
+        BossPhase2Strategy phase2Strategy = new BossPhase2Strategy(projectileManager, summonSatgas);
+        BossPhase3Strategy phase3Strategy = new BossPhase3Strategy(projectileManager);
+        Boss boss = new Boss(name, hp, x, y, target, strategy);
+        boss.setPhase2Strategy(phase2Strategy);
+        boss.setPhase3Strategy(phase3Strategy);
+        return boss;
     }
 
     public static Projectile createPlayerProjectile(float x, float y, float vx, float vy, int damage) {
@@ -81,7 +86,26 @@ public class EntityFactory {
         Projectile projectile = new Projectile(x, y, vx, vy, ProjectileType.BULLET, damage);
         projectile.setHitbox(20f, 20f);
         TextureRegion bulletSprite = AssetManager.getInstance().getTextureRegion("bullet_enemy");
+        if (bulletSprite != null) {
+            projectile.setSprite(bulletSprite);
+        }
+        return projectile;
+    }
 
+    public static Projectile createBossProjectile(float x, float y, float vx, float vy, int damage) {
+        Projectile projectile = new Projectile(x, y, vx, vy, ProjectileType.BULLETBOSS, damage);
+        projectile.setHitbox(10f, 10f);
+        TextureRegion bulletSprite = AssetManager.getInstance().getTextureRegion("bullet_boss");
+        if (bulletSprite != null) {
+            projectile.setSprite(bulletSprite);
+        }
+        return projectile;
+    }
+
+    public static Projectile createBoss1Projectile(float x, float y, float vx, float vy, int damage) {
+        Projectile projectile = new Projectile(x, y, vx, vy, ProjectileType.BULLETBOSS1, damage);
+        projectile.setHitbox(10f, 10f);
+        TextureRegion bulletSprite = AssetManager.getInstance().getTextureRegion("bullet_boss1");
         if (bulletSprite != null) {
             projectile.setSprite(bulletSprite);
         }

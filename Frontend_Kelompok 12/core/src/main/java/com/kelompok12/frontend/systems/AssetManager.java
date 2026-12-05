@@ -146,6 +146,8 @@ public class AssetManager {
 
         registerRegion("bullet_player", "bullet_player.png");
         registerRegion("bullet_enemy", "tray_mbg.png");
+        registerRegion("bullet_boss", "map.jpg");
+        registerRegion("bullet_boss1", "libgdx.png");
         registerRegion("EXP", "EXP.png");
     }
     // Masukkan method ini ke dalam class AssetManager:

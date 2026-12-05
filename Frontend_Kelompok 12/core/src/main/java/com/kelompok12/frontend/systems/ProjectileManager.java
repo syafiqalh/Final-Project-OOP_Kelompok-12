@@ -12,16 +12,24 @@ public class ProjectileManager {
     // Object Pool Pattern
     private Queue<Projectile> playerProjectilePool;
     private Queue<Projectile> enemyProjectilePool;
+    private Queue<Projectile> bossProjectilePool;
+    private Queue<Projectile> bossProjectile1Pool;
     private List<GameObject> entities;
 
     private List<Projectile> activePlayerProjectiles;
     private List<Projectile> activeEnemyProjectiles;
+    private List<Projectile> activeBossProjectiles;
+    private List<Projectile> activeBoss1Projectiles;
 
     public ProjectileManager() {
         playerProjectilePool = new LinkedList<>();
         enemyProjectilePool = new LinkedList<>();
+        bossProjectilePool = new LinkedList<>();
+        bossProjectile1Pool = new LinkedList<>();
         activePlayerProjectiles = new ArrayList<>();
         activeEnemyProjectiles = new ArrayList<>();
+        activeBossProjectiles = new ArrayList<>();
+        activeBoss1Projectiles = new ArrayList<>();
     }
 
     public Projectile spawnPlayerProjectile(float x, float y, float vx, float vy, int damage) {
@@ -51,6 +59,32 @@ public class ProjectileManager {
         return projectile;
     }
 
+    public Projectile spawnBossProjectile(float x, float y, float vx, float vy, int damage) {
+        Projectile projectile;
+        if (!bossProjectilePool.isEmpty()) {
+            projectile = bossProjectilePool.poll();
+            projectile.init(x, y, vx, vy, ProjectileType.BULLETBOSS, damage);
+        } else {
+            projectile = EntityFactory.createBossProjectile(x, y, vx, vy, damage);
+            projectile.init(x, y, vx, vy, ProjectileType.BULLETBOSS, damage);
+        }
+        activeBossProjectiles.add(projectile);
+        return projectile;
+    }
+
+    public Projectile spawnBoss1Projectile(float x, float y, float vx, float vy, int damage) {
+        Projectile projectile;
+        if (!bossProjectile1Pool.isEmpty()) {
+            projectile = bossProjectile1Pool.poll();
+            projectile.init(x, y, vx, vy, ProjectileType.BULLETBOSS1, damage);
+        } else {
+            projectile = EntityFactory.createBoss1Projectile(x, y, vx, vy, damage);
+            projectile.init(x, y, vx, vy, ProjectileType.BULLETBOSS1, damage);
+        }
+        activeBossProjectiles.add(projectile);
+        return projectile;
+    }
+
     public void update(float delta, float screenWidth, float screenHeight) {
         Iterator<Projectile> playerIt = activePlayerProjectiles.iterator();
         while (playerIt.hasNext()) {
@@ -73,6 +107,28 @@ public class ProjectileManager {
                 enemyProjectilePool.offer(projectile);
             }
         }
+
+        Iterator<Projectile> bossIt = activeBossProjectiles.iterator();
+        while (bossIt.hasNext()) {
+            Projectile projectile = bossIt.next();
+            projectile.update(delta);
+            if (projectile.isOffScreen(screenWidth, screenHeight) || !projectile.isActive()) {
+                projectile.destroy();
+                bossIt.remove();
+                bossProjectilePool.offer(projectile);
+            }
+        }
+
+        Iterator<Projectile> boss1It = activeBoss1Projectiles.iterator();
+        while (boss1It.hasNext()) {
+            Projectile projectile = boss1It.next();
+            projectile.update(delta);
+            if (projectile.isOffScreen(screenWidth, screenHeight) || !projectile.isActive()) {
+                projectile.destroy();
+                boss1It.remove();
+                bossProjectile1Pool.offer(projectile);
+            }
+        }
     }
 
     public void render(ShapeRenderer shapeRenderer) {
@@ -82,6 +138,12 @@ public class ProjectileManager {
         for (Projectile p : activeEnemyProjectiles) {
             if (p.isActive()) p.render(shapeRenderer);
         }
+        for (Projectile p : activeBossProjectiles) {
+            if (p.isActive()) p.render(shapeRenderer);
+        }
+        for (Projectile p : activeBoss1Projectiles) {
+            if (p.isActive()) p.render(shapeRenderer);
+        }
     }
 
     public void render(SpriteBatch batch) {
@@ -89,6 +151,12 @@ public class ProjectileManager {
             if (p.isActive()) p.render(batch);
         }
         for (Projectile p : activeEnemyProjectiles) {
+            if (p.isActive()) p.render(batch);
+        }
+        for (Projectile p : activeBossProjectiles) {
+            if (p.isActive()) p.render(batch);
+        }
+        for (Projectile p : activeBoss1Projectiles) {
             if (p.isActive()) p.render(batch);
         }
     }
@@ -113,10 +181,34 @@ public class ProjectileManager {
         }
     }
 
+    public void clearBossProjectiles() {
+        Iterator<Projectile> it = activeBossProjectiles.iterator();
+        while (it.hasNext()) {
+            Projectile projectile = it.next();
+            projectile.destroy();
+            it.remove();
+            bossProjectilePool.offer(projectile);
+        }
+    }
+
+    public void clearBoss1Projectiles() {
+        Iterator<Projectile> it = activeBoss1Projectiles.iterator();
+        while (it.hasNext()) {
+            Projectile projectile = it.next();
+            projectile.destroy();
+            it.remove();
+            bossProjectile1Pool.offer(projectile);
+        }
+    }
+
     public List<Projectile> getActivePlayerProjectiles() { return activePlayerProjectiles; }
     public List<Projectile> getActiveEnemyProjectiles() { return activeEnemyProjectiles; }
+    public List<Projectile> getActiveBossProjectiles() { return activeBossProjectiles; }
+    public List<Projectile> getActiveBoss1Projectiles() { return activeBoss1Projectiles; }
     public int getPlayerPoolSize() { return playerProjectilePool.size(); }
     public int getEnemyPoolSize() { return enemyProjectilePool.size(); }
+    public int getBossPoolSize() { return bossProjectilePool.size(); }
+    public int getBoss1PoolSize() { return bossProjectile1Pool.size(); }
     public List<GameObject> getEntities() { return entities; }
     public void setEntities(List<GameObject> entities) { this.entities = entities; }
 }
