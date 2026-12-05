@@ -175,7 +175,7 @@ public class StageFacade {
 
         Boss boss = waveDirector.getActiveBoss();
         if (boss != null) {
-            EventBus.notifyBossHp(boss.getHp(), boss.getMaxHP(), 1);
+            EventBus.notifyBossHp(boss.getHp(), boss.getMaxHP(), boss.getCurrentPhase());
         }
 
         cleanupEntities();
@@ -253,6 +253,12 @@ public class StageFacade {
             if (!entities.contains(p)) entities.add(p);
         }
         for (Projectile p : projectileManager.getActiveEnemyProjectiles()) {
+            if (!entities.contains(p)) entities.add(p);
+        }
+        for (Projectile p : projectileManager.getActiveBossProjectiles()) {
+            if (!entities.contains(p)) entities.add(p);
+        }
+        for (Projectile p : projectileManager.getActiveBoss1Projectiles()) {
             if (!entities.contains(p)) entities.add(p);
         }
 
