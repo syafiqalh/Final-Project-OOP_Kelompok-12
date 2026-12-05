@@ -35,7 +35,6 @@ public class StageFacade {
     private static final int EXP_PER_LEVEL = 50;
     private static final int UPGRADE_CHOICES = 3;
     private static final int SCORE_PER_ENEMY = 100;
-    private static final float BOSS_BGM_TIME = 60f;
     private static final float OUT_OF_BOUNDS_MARGIN = 100f;
 
     private final SpriteBatch batch;
@@ -64,6 +63,10 @@ public class StageFacade {
     private GameState currentState;
 
     public StageFacade() {
+        this(null);
+    }
+
+    public StageFacade(Runnable onExitToMenu) {
         batch = new SpriteBatch();
         shapeRenderer = new ShapeRenderer();
 
@@ -92,7 +95,7 @@ public class StageFacade {
 
         waveRunningState = new WaveRunningState(this);
         levelUpState = new LevelUpState(this);
-        pausedState = new PausedState(this);
+        pausedState = new PausedState(this, onExitToMenu);
         currentState = waveRunningState;
     }
 
@@ -102,6 +105,10 @@ public class StageFacade {
         audio.loadBgm("boss_bgm", "oke gas oke gas.mp3");
         audio.loadSfx("shoot", "player_shoot.mp3");
         audio.loadSfx("hit", "enemy_hit.mp3");
+        AudioManager.getInstance().loadSfx("exp_pickup", "exp_pickup.mp3");
+        AudioManager.getInstance().loadSfx("level_up", "level_up.mp3");
+        AudioManager.getInstance().loadSfx("enemy_melee", "enemy_melee.mp3");
+        AudioManager.getInstance().loadSfx("enemy_ranged", "enemy_ranged.mp3");
         audio.playBgm("backsound");
     }
 
@@ -150,6 +157,9 @@ public class StageFacade {
         shapeRenderer.dispose();
         gameHUD.dispose();
         upgradeModal.dispose();
+        if (pausedState instanceof PausedState paused) {
+            paused.dispose();
+        }
         AssetManager.getInstance().dispose();
         AudioManager.getInstance().dispose();
     }
@@ -188,6 +198,7 @@ public class StageFacade {
         if (player.getExp() >= maxExp) {
             player.setExp(player.getExp() - maxExp);
             currentLevel++;
+            AudioManager.getInstance().playSfx("level_up");
             upgradeModal.showUpgrades(
                 UpgradeType.getRandomOptions(player, currentLevel, UPGRADE_CHOICES));
             leveledUp = true;
@@ -225,7 +236,7 @@ public class StageFacade {
         float timeLeft = waveDirector.getTimeRemaining();
         if (timeLeft <= 0f) {
             AudioManager.getInstance().stopBgm();
-        } else if (!bossBgmPlayed && timeLeft <= BOSS_BGM_TIME) {
+        } else if (!bossBgmPlayed && waveDirector.getActiveBoss() != null) {
             AudioManager.getInstance().playBgm("boss_bgm");
             bossBgmPlayed = true;
         }

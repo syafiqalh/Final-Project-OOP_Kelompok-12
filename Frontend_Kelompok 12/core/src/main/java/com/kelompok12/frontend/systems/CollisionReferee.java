@@ -192,6 +192,7 @@ public class CollisionReferee {
 
         if (player.getHitbox().overlaps(exp.getHitbox())) {
             player.setExp(player.getExp() + exp.getAmount());
+            AudioManager.getInstance().playSfx("exp_pickup");
             System.out.println("exp diambil: " + exp.getAmount());
             exp.destroy();
             return true;
