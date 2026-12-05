@@ -81,7 +81,7 @@ public class ProjectileManager {
             projectile = EntityFactory.createBoss1Projectile(x, y, vx, vy, damage);
             projectile.init(x, y, vx, vy, ProjectileType.BULLETBOSS1, damage);
         }
-        activeBossProjectiles.add(projectile);
+        activeBoss1Projectiles.add(projectile);
         return projectile;
     }
 
