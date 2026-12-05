@@ -6,7 +6,7 @@ import com.kelompok12.frontend.systems.ProjectileManager;
 
 public class BossPhase2Strategy implements BossPhaseStrategy {
     private float BULLET_SPEED = 320f;
-    private int BULLET_DAMAGE = 12;
+    private int BULLET_DAMAGE = 20;
     private float BULLET_OFFSET = 7f;
     private float SHOOT_COOLDOWN = 3f;
     private float SUMMON_COOLDOWN = 10f;

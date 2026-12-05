@@ -122,6 +122,11 @@ public class AssetManager {
         registerAnimationFromSheet("satgas_left", "Satgas.png", 64, 91, 2, 0, 4, 1f / 12f, Animation.PlayMode.LOOP);
         registerAnimationFromSheet("satgas_right", "Satgas.png", 64, 91, 3, 0, 4, 1f / 12f, Animation.PlayMode.LOOP);
 
+        registerAnimationFromSheet("boss_down", "Boss.png", 175, 282, 0, 1, 3, 1f / 10f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("boss_left", "Boss.png", 175, 282, 1, 1, 3, 1f / 10f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("boss_right", "Boss.png", 175, 282, 2, 1, 3, 1f / 10f, Animation.PlayMode.LOOP);
+        registerAnimationFromSheet("boss_up", "Boss.png", 175, 282, 3, 1, 3, 1f / 10f, Animation.PlayMode.LOOP);
+
         registerAnimationFromSheet("buzzer_attack_down", "Buzzer.png", 80, 92, 4, 0, 3, 1f / 12f, Animation.PlayMode.NORMAL);
         registerAnimationFromSheet("buzzer_attack_up", "Buzzer.png", 80, 92, 5, 0, 3, 1f / 12f, Animation.PlayMode.NORMAL);
         registerAnimationFromSheet("buzzer_attack_right", "Buzzer.png", 80, 92, 6, 0, 3, 1f / 12f, Animation.PlayMode.NORMAL);
@@ -131,6 +136,13 @@ public class AssetManager {
         registerAnimationFromSheet("satgas_attack_up", "Satgas.png", 64, 91, 5, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
         registerAnimationFromSheet("satgas_attack_left", "Satgas.png", 64, 91, 6, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
         registerAnimationFromSheet("satgas_attack_right", "Satgas.png", 64, 91, 7, 0, 2, 1f / 12f, Animation.PlayMode.NORMAL);
+
+        registerAnimationFromSheet("boss_idle_down", "Boss.png", 175, 282, 0, 0, 1, 1f / 10f, Animation.PlayMode.NORMAL);
+        registerAnimationFromSheet("boss_idle_left", "Boss.png", 175, 282, 1, 0, 1, 1f / 10f, Animation.PlayMode.NORMAL);
+        registerAnimationFromSheet("boss_idle_right", "Boss.png", 175, 282, 2, 0, 1, 1f / 10f, Animation.PlayMode.NORMAL);
+        registerAnimationFromSheet("boss_idle_up", "Boss.png", 175, 282, 3, 0, 1, 1f / 10f, Animation.PlayMode.NORMAL);
+
+        registerAnimationFromSheet("boss_aura", "aura_antek_asing.png", 86, 95, 0, 0, 4, 1f / 15f, Animation.PlayMode.LOOP);
 
         // Nanti cukup tambahkan ini di AssetManager.java:
         registerAnimationFromSheet("player_down", "Player.png", 360, 364, 0, 0, 4, 1f / 8f, Animation.PlayMode.LOOP);
@@ -146,8 +158,8 @@ public class AssetManager {
 
         registerRegion("bullet_player", "bullet_player.png");
         registerRegion("bullet_enemy", "tray_mbg.png");
-        registerRegion("bullet_boss", "map.jpg");
-        registerRegion("bullet_boss1", "libgdx.png");
+        registerRegion("bullet_boss", "pelurukematian.png");
+        registerRegion("bullet_boss1", "tray_mbg_asli.png");
         registerRegion("EXP", "EXP.png");
     }
     // Masukkan method ini ke dalam class AssetManager:

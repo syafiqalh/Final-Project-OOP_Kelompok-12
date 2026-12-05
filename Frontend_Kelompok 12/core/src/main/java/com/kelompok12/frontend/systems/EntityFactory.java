@@ -70,6 +70,8 @@ public class EntityFactory {
         Boss boss = new Boss(name, hp, x, y, target, strategy);
         boss.setPhase2Strategy(phase2Strategy);
         boss.setPhase3Strategy(phase3Strategy);
+        TextureRegion idleSprite = AssetManager.getInstance().getTextureRegion("boss_idle_down");
+        boss.setSprite(idleSprite);
         return boss;
     }
 
@@ -94,7 +96,7 @@ public class EntityFactory {
 
     public static Projectile createBossProjectile(float x, float y, float vx, float vy, int damage) {
         Projectile projectile = new Projectile(x, y, vx, vy, ProjectileType.BULLETBOSS, damage);
-        projectile.setHitbox(10f, 10f);
+        projectile.setHitbox(20f, 16f);
         TextureRegion bulletSprite = AssetManager.getInstance().getTextureRegion("bullet_boss");
         if (bulletSprite != null) {
             projectile.setSprite(bulletSprite);
@@ -104,7 +106,7 @@ public class EntityFactory {
 
     public static Projectile createBoss1Projectile(float x, float y, float vx, float vy, int damage) {
         Projectile projectile = new Projectile(x, y, vx, vy, ProjectileType.BULLETBOSS1, damage);
-        projectile.setHitbox(10f, 10f);
+        projectile.setHitbox(22f, 22f);
         TextureRegion bulletSprite = AssetManager.getInstance().getTextureRegion("bullet_boss1");
         if (bulletSprite != null) {
             projectile.setSprite(bulletSprite);

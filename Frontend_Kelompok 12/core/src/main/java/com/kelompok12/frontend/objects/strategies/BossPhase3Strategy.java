@@ -7,7 +7,7 @@ import com.kelompok12.frontend.systems.ProjectileManager;
 
 public class BossPhase3Strategy implements BossPhaseStrategy {
     private float BULLET_SPEED = 360f;
-    private int BULLET_DAMAGE = 12;
+    private int BULLET_DAMAGE = 30;
     private int BULLET_COUNT = 12;
     private float SHOOT_COOLDOWN = 2.2f;
     private float CHARGE_COOLDOWN = 6f;
@@ -19,6 +19,7 @@ public class BossPhase3Strategy implements BossPhaseStrategy {
     private boolean chargeHit = false;
     private float chargeTargetX;
     private float chargeTargetY;
+    private int CHARGE_DAMAGE = 25;
 
     public BossPhase3Strategy(ProjectileManager projectileManager) {
         this.projectileManager = projectileManager;
@@ -98,7 +99,7 @@ public class BossPhase3Strategy implements BossPhaseStrategy {
             boss.setY(boss.getY() + (dy / distance) * step);
         }
         if (!chargeHit && boss.getHitbox().overlaps(player.getHitbox())) {
-            player.takeDamage(CONTACT_DAMAGE);
+            player.takeDamage(CHARGE_DAMAGE);
             chargeHit = true;
         }
         if (distance <= step) {
