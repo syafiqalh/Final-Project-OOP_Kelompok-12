@@ -127,9 +127,6 @@ public class MainMenuScreen implements Screen {
             }
         });
 
-        addUiSounds(playButton);
-        addUiSounds(leaderboardButton);
-        addUiSounds(exitButton);
         table.add(playButton).padBottom(20).width(240).height(50);
         table.row();
         table.add(leaderboardButton).padBottom(20).width(240).height(50);
@@ -137,22 +134,6 @@ public class MainMenuScreen implements Screen {
         table.add(exitButton).width(240).height(50);
 
         table.center();
-    }
-
-    private void addUiSounds(TextButton button) {
-        button.addListener(new ClickListener() {
-            @Override
-            public void enter(InputEvent event, float x, float y, int pointer, com.badlogic.gdx.scenes.scene2d.Actor fromActor) {
-                super.enter(event, x, y, pointer, fromActor);
-                if (pointer == -1) { // hanya hover mouse, bukan sentuhan
-                    AudioManager.getInstance().playSfx("ui_hover");
-                }
-            }
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                AudioManager.getInstance().playSfx("ui_click");
-            }
-        });
     }
 
     private void initOverlayRenderers() {
@@ -235,8 +216,6 @@ public class MainMenuScreen implements Screen {
         AudioManager audio = AudioManager.getInstance();
         audio.loadBgm("menu_bgm", "MainMenu.mp3");
         audio.playBgm("menu_bgm");
-        AudioManager.getInstance().loadSfx("ui_hover", "ui_hover.mp3");
-        AudioManager.getInstance().loadSfx("ui_click", "ui_click.mp3");
     }
 
     @Override
