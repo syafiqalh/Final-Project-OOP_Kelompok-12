@@ -8,13 +8,14 @@ import java.util.Collections;
 import java.util.List;
 
 public enum UpgradeType {
-    DAMAGE_UP("Damage", "+5 Damage", false, 1),
+    DAMAGE_UP("Damage", "+10 Damage", false, 1),
     SPEED_UP("Speed", "+20 Movement Speed", false, 1),
     MAX_HP_UP("Max HP", "+20 Max HP & heal", false, 1),
-    MULTI_SHOT("Multishot", "Extra projectile", false, 4),
     REGENERATION("Regeneration", "regenerate health", true, 3),
-    RAM_DASH("Ram Dash", "cure enemies with your dash", true, 5),
-    AOE_BULLET("AOE Bullet", "bullet deals area damage", true, 2);
+    VACUUM("EXP Vacuum", "press X to attract all samples (10s cooldown)", true, 1),
+    MULTI_SHOT("Multishot", "Extra projectile", false, 3),
+    RAM_DASH("Ram Dash", "cure enemies with your dash", true, 4),
+    AOE_BULLET("AOE Antidote", "antidsotes cure enemies in an area", true, 5);
 
     private final String displayName;
     private final String description;
@@ -52,7 +53,7 @@ public enum UpgradeType {
 
         switch (this) {
             case DAMAGE_UP:
-                player.setDamage(player.getDamage() + 5);
+                player.setDamage(player.getDamage() + 10);
                 break;
             case SPEED_UP:
                 player.setSpeed(player.getSpeed() + 20f);
@@ -78,6 +79,9 @@ public enum UpgradeType {
             case AOE_BULLET:
                 // Efek AOE dicek di CollisionReferee saat peluru mengenai musuh
                 break;
+            case VACUUM:
+                // Vacuum ability and 10s cooldown run in VacuumCommand/Player when X is pressed
+                break;
         }
 
         // Save unique upgrades on player so they cannot appear again
@@ -87,26 +91,36 @@ public enum UpgradeType {
     }
 
     public static List<UpgradeType> getRandomOptions(Player player, int currentLevel, int count) {
-        List<UpgradeType> available = new ArrayList<>();
+        List<UpgradeType> uniqueAvailable = new ArrayList<>();
+        List<UpgradeType> normalAvailable = new ArrayList<>();
+
         for (UpgradeType option : UpgradeType.values()) {
             if (currentLevel < option.availableOnLvl) {
                 continue;
             }
-            if (option.unique && player != null && player.hasUpgrade(option)) {
-                continue;
+            if (option.unique) {
+                if (player == null || !player.hasUpgrade(option)) {
+                    uniqueAvailable.add(option);
+                }
+            } else {
+                normalAvailable.add(option);
             }
-            available.add(option);
         }
+
+        Collections.shuffle(uniqueAvailable);
+        Collections.shuffle(normalAvailable);
 
         List<UpgradeType> result = new ArrayList<>();
-        // pastikan AOE_BULLET selalu muncul selama belum diambil
-        if (available.remove(AOE_BULLET) && count > 0) {
-            result.add(AOE_BULLET);
-        }
 
-        Collections.shuffle(available);
-        int sisa = Math.max(0, Math.min(count - result.size(), available.size()));
-        result.addAll(available.subList(0, sisa));
+        // unpicked unique upgrades appear first
+        int uniqueCount = Math.min(count, uniqueAvailable.size());
+        result.addAll(uniqueAvailable.subList(0, uniqueCount));
+
+        // Fill remaining slots with random normal upgrades
+        int sisa = Math.min(count - result.size(), normalAvailable.size());
+        result.addAll(normalAvailable.subList(0, sisa));
+
+        Collections.shuffle(result);
         return result;
     }
 }

@@ -22,14 +22,14 @@ public class WaveDirector {
     private float[] waveDurations = {45f, 45f, 60f, 90f, 60f};
 
     // Wave scaling: Buzzer HP, speed, damage
-    private int[] buzzerHp = {40, 60, 120, 360, 720};
-    private float[] buzzerSpeed = {110f, 125f, 150f, 180f, 180f};
-    private int[] buzzerDamage = {10, 15, 25, 40, 60};
+    private int[] buzzerHp = {40, 60, 100, 160, 240};
+    private float[] buzzerSpeed = {110f, 125f, 150f, 170f, 170f};
+    private int[] buzzerDamage = {10, 15, 20, 30, 30};
 
     // Wave scaling: Satgas HP, bullet, range
-    private int[] satgasHp = {20, 40, 80, 160, 320};
-    private int[] satgasDamage = {10, 15, 20, 25, 30};
-    private float[] satgasCooldown = {1f, 0.5f, 0.25f, 0.2f, 0.2f};
+    private int[] satgasHp = {20, 40, 60, 80, 100};
+    private int[] satgasDamage = {10, 10, 15, 20, 20};
+    private float[] satgasCooldown = {1f, 0.5f, 0.4f, 0.3f, 0.3f};
 
     private float gateX = 302f;
     private float gateOffset = 40f;
@@ -80,7 +80,7 @@ public class WaveDirector {
 
         if (currentWave == maxWaves) {
             if (activeBoss == null) {
-                activeBoss = EntityFactory.createBoss("Presiden Tiran", 3000, 304f, 360f, player, projectileManager, this::summonBossBuzzer, this::summonBossSatgas);
+                activeBoss = EntityFactory.createBoss("Presiden Tiran", 10000, 304f, 360f, player, projectileManager, this::summonBossBuzzer, this::summonBossSatgas);
                 EventBus.notifyBossHp(activeBoss.getHp(), activeBoss.getMaxHP(), 1);
                 addSpawned(activeBoss, spawned);
             }
