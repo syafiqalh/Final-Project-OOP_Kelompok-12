@@ -7,7 +7,7 @@ public interface BossPhaseStrategy {
     float FRAME_DURATION = 1f / 12f;
     int HIT_FRAME = 2;
     int TOTAL_FRAMES = 3;
-    int CONTACT_DAMAGE = 20;
+    int CONTACT_DAMAGE = 70;
     float CONTACT_COOLDOWN = 0.75f;
 
     void update(Boss boss, Player player, float delta);

@@ -60,7 +60,7 @@ public class EntityFactory {
     }
 
     public static Boss createBoss(float x, float y, Player target, ProjectileManager projectileManager, Runnable summonBuzzer, Runnable summonSatgas) {
-        return createBoss("Presiden Tiran", 350, x, y, target, projectileManager, summonBuzzer, summonSatgas);
+        return createBoss("Presiden Tiran", 3000, x, y, target, projectileManager, summonBuzzer, summonSatgas);
     }
 
     public static Boss createBoss(String name, int hp, float x, float y, Player target, ProjectileManager projectileManager, Runnable summonBuzzer, Runnable summonSatgas) {
