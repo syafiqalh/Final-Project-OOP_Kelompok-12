@@ -2,6 +2,7 @@ package com.kelompok12.frontend.objects.strategies;
 
 import com.kelompok12.frontend.objects.entities.Boss;
 import com.kelompok12.frontend.objects.entities.Player;
+import com.kelompok12.frontend.systems.AudioManager;
 import com.kelompok12.frontend.systems.ProjectileManager;
 
 public class BossPhase2Strategy implements BossPhaseStrategy {
@@ -62,6 +63,7 @@ public class BossPhase2Strategy implements BossPhaseStrategy {
         float offsetY = directionX * BULLET_OFFSET;
         float spawnX = bossX - 5f;
         float spawnY = bossY - 5f;
+        AudioManager.getInstance().playSfx("boss_attack");
         projectileManager.spawnBossProjectile(spawnX + offsetX, spawnY + offsetY, vx, vy, BULLET_DAMAGE);
         projectileManager.spawnBossProjectile(spawnX - offsetX, spawnY - offsetY, vx, vy, BULLET_DAMAGE);
     }

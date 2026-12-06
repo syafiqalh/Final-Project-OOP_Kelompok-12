@@ -3,6 +3,7 @@ package com.kelompok12.frontend.objects.strategies;
 import com.badlogic.gdx.math.MathUtils;
 import com.kelompok12.frontend.objects.entities.Boss;
 import com.kelompok12.frontend.objects.entities.Player;
+import com.kelompok12.frontend.systems.AudioManager;
 import com.kelompok12.frontend.systems.ProjectileManager;
 
 public class BossPhase3Strategy implements BossPhaseStrategy {
@@ -61,6 +62,7 @@ public class BossPhase3Strategy implements BossPhaseStrategy {
     }
 
     private void shootRing(Boss boss) {
+        AudioManager.getInstance().playSfx("boss_attack");
         float centerX = boss.getX() + boss.getWidth() / 2f;
         float centerY = boss.getY() + boss.getHeight() / 2f;
         float angleStep = 360f / BULLET_COUNT;
@@ -83,6 +85,7 @@ public class BossPhase3Strategy implements BossPhaseStrategy {
         chargeTargetY = MathUtils.clamp(chargeTargetY, Boss.ARENA_MIN_Y, Boss.ARENA_MAX_Y - boss.getHeight());
         charging = true;
         chargeHit = false;
+        AudioManager.getInstance().playSfx("boss_attack");
         boss.setAttacking(false);
         boss.setAttackTimer(0f);
         boss.setHitRegistered(false);

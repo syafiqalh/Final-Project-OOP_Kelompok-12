@@ -3,6 +3,7 @@ package com.kelompok12.frontend.objects.strategies;
 import com.kelompok12.frontend.objects.entities.Boss;
 import com.kelompok12.frontend.objects.entities.Enemy;
 import com.kelompok12.frontend.objects.entities.Player;
+import com.kelompok12.frontend.systems.AudioManager;
 import com.kelompok12.frontend.systems.ProjectileManager;
 
 public class BossPhase1Strategy implements BossPhaseStrategy {
@@ -43,6 +44,7 @@ public class BossPhase1Strategy implements BossPhaseStrategy {
     }
 
     private void shootRing(Boss boss) {
+        AudioManager.getInstance().playSfx("boss_attack");
         float centerX = boss.getX() + boss.getWidth() / 2f;
         float centerY = boss.getY() + boss.getHeight() / 2f;
         float angleStep = 360f / BULLET_COUNT;
@@ -51,7 +53,8 @@ public class BossPhase1Strategy implements BossPhaseStrategy {
             float rad = (float) Math.toRadians(angle);
             float vx = (float) Math.cos(rad) * BULLET_SPEED;
             float vy = (float) Math.sin(rad) * BULLET_SPEED;
-            projectileManager.spawnEnemyProjectile(centerX - 10f, centerY - 10f, vx, vy, BULLET_DAMAGE);
+            projectileManager.spawnEnemyProjectile(
+                centerX - 10f, centerY - 10f, vx, vy, BULLET_DAMAGE, false);
         }
     }
 

@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.g2d.Animation;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.kelompok12.frontend.objects.strategies.BossPhaseStrategy;
+import com.kelompok12.frontend.systems.AudioManager;
 import com.kelompok12.frontend.systems.AssetManager;
 
 public class Boss extends Enemy {
@@ -115,10 +116,12 @@ public class Boss extends Enemy {
             setPhaseStrategy(phase3Strategy);
             setSpeed(75f);
             currentPhase = 3;
+            AudioManager.getInstance().playSfx("boss_phase");
         } else if (currentPhase == 1 && getHp() < getMaxHP() * 0.70f && phase2Strategy != null) {
             setPhaseStrategy(phase2Strategy);
             setSpeed(55f);
             currentPhase = 2;
+            AudioManager.getInstance().playSfx("boss_phase");
         }
     }
 

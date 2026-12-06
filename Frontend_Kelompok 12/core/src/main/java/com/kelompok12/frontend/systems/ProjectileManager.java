@@ -47,6 +47,12 @@ public class ProjectileManager {
     }
 
     public Projectile spawnEnemyProjectile(float x, float y, float vx, float vy, int damage) {
+        return spawnEnemyProjectile(x, y, vx, vy, damage, true);
+    }
+
+    public Projectile spawnEnemyProjectile(
+        float x, float y, float vx, float vy, int damage, boolean playRangedSound
+    ) {
         Projectile projectile;
         if (!enemyProjectilePool.isEmpty()) {
             projectile = enemyProjectilePool.poll();
@@ -56,7 +62,9 @@ public class ProjectileManager {
             projectile.init(x, y, vx, vy, ProjectileType.BULLET, damage);
         }
         activeEnemyProjectiles.add(projectile);
-        AudioManager.getInstance().playSfx("enemy_ranged");
+        if (playRangedSound) {
+            AudioManager.getInstance().playSfx("enemy_ranged");
+        }
         return projectile;
     }
 

@@ -3,7 +3,7 @@ package com.kelompok12.frontend.states;
 import com.badlogic.gdx.graphics.Color;
 import com.kelompok12.frontend.systems.StageFacade;
 
-public class VictoryState extends EndGameState {
+public class    VictoryState extends EndGameState {
     private final Runnable onSubmitAndExit;
     private final Runnable onRestart;
 
@@ -41,7 +41,7 @@ public class VictoryState extends EndGameState {
 
     @Override
     protected String getShortcutHint() {
-        return "ENTER = Submit & Menu   |   M = Main Menu";
+        return "ENTER / R = Submit & Menu   |   M / ESC = Play Again";
     }
 
     @Override
