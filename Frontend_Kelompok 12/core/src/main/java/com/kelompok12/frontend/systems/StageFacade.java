@@ -25,6 +25,8 @@ import com.kelompok12.frontend.ui.GameHUD;
 import com.kelompok12.frontend.ui.OverlayModal;
 import com.kelompok12.frontend.upgrades.UpgradeType;
 import com.kelompok12.frontend.core.GameViewport;
+import com.kelompok12.frontend.states.GameOverState;
+import com.kelompok12.frontend.states.VictoryState;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -48,6 +50,7 @@ public class StageFacade {
     private final GameHUD gameHUD;
     private final OverlayModal upgradeModal;
 
+
     // Dunia game
     private final List<GameObject> entities = new ArrayList<>();
     private final List<Enemy> enemies = new ArrayList<>();
@@ -62,13 +65,24 @@ public class StageFacade {
     private final GameState waveRunningState;
     private final GameState levelUpState;
     private final GameState pausedState;
+    private final VictoryState victoryState;
+    private final GameOverState gameOverState;
     private GameState currentState;
 
     public StageFacade() {
-        this(null);
+        this(null, null, null, null);
     }
 
     public StageFacade(Runnable onExitToMenu) {
+        this(onExitToMenu, null, null, onExitToMenu);
+    }
+
+    public StageFacade(
+        Runnable onExitToMenu,
+        Runnable onRestart,
+        Runnable onVictorySubmit,
+        Runnable onExitFromGameOver
+    ) {
         batch = new SpriteBatch();
         shapeRenderer = new ShapeRenderer();
 
@@ -98,6 +112,8 @@ public class StageFacade {
         waveRunningState = new WaveRunningState(this);
         levelUpState = new LevelUpState(this);
         pausedState = new PausedState(this, onExitToMenu);
+        victoryState = new VictoryState(this, onVictorySubmit, onRestart);
+        gameOverState = new GameOverState(this, onRestart, onExitFromGameOver);
         currentState = waveRunningState;
     }
 
@@ -177,6 +193,8 @@ public class StageFacade {
         if (pausedState instanceof PausedState paused) {
             paused.dispose();
         }
+        victoryState.dispose();
+        gameOverState.dispose();
         AssetManager.getInstance().dispose();
         AudioManager.getInstance().dispose();
     }
@@ -208,6 +226,24 @@ public class StageFacade {
     public boolean isBossDefeated() {
         Boss boss = waveDirector.getActiveBoss();
         return boss != null && !boss.isAlive();
+    }
+    public boolean isPlayerDead() {
+        return !player.isAlive();
+    }
+
+    public boolean isTimeUp() {
+        return waveDirector.isTimeUp();
+    }
+
+    public void triggerVictory() {
+        AudioManager.getInstance().stopBgm();
+        changeState(victoryState);
+    }
+
+    public void triggerGameOver(String reason) {
+        AudioManager.getInstance().stopBgm();
+        gameOverState.setReason(reason);
+        changeState(gameOverState);
     }
 
     public boolean gameOver() {
