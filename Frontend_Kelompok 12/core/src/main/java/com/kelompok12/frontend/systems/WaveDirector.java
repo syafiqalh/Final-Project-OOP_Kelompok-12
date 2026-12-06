@@ -80,7 +80,7 @@ public class WaveDirector {
 
         if (currentWave == maxWaves) {
             if (activeBoss == null) {
-                activeBoss = EntityFactory.createBoss("Presiden Tiran", 350, 304f, 360f, player, projectileManager, this::summonBossBuzzer, this::summonBossSatgas);
+                activeBoss = EntityFactory.createBoss("Presiden Tiran", 3000, 304f, 360f, player, projectileManager, this::summonBossBuzzer, this::summonBossSatgas);
                 EventBus.notifyBossHp(activeBoss.getHp(), activeBoss.getMaxHP(), 1);
                 addSpawned(activeBoss, spawned);
             }
@@ -157,7 +157,8 @@ public class WaveDirector {
             y = bottomGateY;
         }
 
-        Enemy buzzer = EntityFactory.createBuzzer(x, y, player);
+        int waveIndex = currentWave - 1;
+        Enemy buzzer = EntityFactory.createBuzzer("Rakyat Biasa Terbius", buzzerHp[waveIndex], buzzerSpeed[waveIndex], buzzerDamage[waveIndex], x, y, player);
         pendingBossMinions.add(buzzer);
     }
 
@@ -171,7 +172,8 @@ public class WaveDirector {
             y = bottomGateY;
         }
 
-        Enemy satgas = EntityFactory.createSatgas(x, y, player, projectileManager);
+        int waveIndex = currentWave - 1;
+        Enemy satgas = EntityFactory.createSatgas("Satgas MBG", satgasHp[waveIndex], satgasDamage[waveIndex], satgasCooldown[waveIndex], MathUtils.random(100f, 250f), x, y, player, projectileManager);
         pendingBossMinions.add(satgas);
     }
 

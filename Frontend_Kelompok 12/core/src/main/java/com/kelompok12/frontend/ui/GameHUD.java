@@ -23,8 +23,8 @@ public class GameHUD implements GameObserver {
     private int maxWave = 5;
 
     private boolean bossActive = false;
-    private int bossHp = 350;
-    private int bossMaxHp = 350;
+    private int bossHp = 3000;
+    private int bossMaxHp = 3000;
     private int bossPhase = 1;
 
     // Status EXP & Level
