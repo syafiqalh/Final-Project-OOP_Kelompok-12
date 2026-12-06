@@ -285,6 +285,8 @@ public class StageFacade {
 
         boolean moving = Gdx.input.isKeyPressed(Input.Keys.W) || Gdx.input.isKeyPressed(Input.Keys.S)
             || Gdx.input.isKeyPressed(Input.Keys.A) || Gdx.input.isKeyPressed(Input.Keys.D);
+
+        inputHandler.setEntities(entities);
         player.updateAnimationState(delta, moving);
 
         if (player.isActive() && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {

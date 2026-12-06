@@ -5,6 +5,7 @@ import com.badlogic.gdx.Input;
 import java.util.ArrayList;
 import java.util.List;
 import com.kelompok12.frontend.core.GameViewport;
+import com.kelompok12.frontend.objects.GameObject;
 
 public class InputHandler {
 
@@ -14,7 +15,12 @@ public class InputHandler {
     private final MoveCommand moveCommand = new MoveCommand(0f, 0f);
     private final ShootCommand shootCommand = new ShootCommand();
     private final DashCommand dashCommand = new DashCommand();
+    private final VacuumCommand vacuumCommand = new VacuumCommand();
     private final List<Command> activeCommands = new ArrayList<>();
+
+    public void setEntities(List<GameObject> entities) {
+        vacuumCommand.setEntities(entities);
+    }
 
     public List<Command> handleInput(float delta) {
         activeCommands.clear();
@@ -48,6 +54,10 @@ public class InputHandler {
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE) || Gdx.input.isKeyJustPressed(Input.Keys.SHIFT_LEFT)) {
             dashCommand.set(dx, dy);
             activeCommands.add(dashCommand);
+        }
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.X)) {
+            activeCommands.add(vacuumCommand);
         }
 
         if (dx != 0f || dy != 0f) {
