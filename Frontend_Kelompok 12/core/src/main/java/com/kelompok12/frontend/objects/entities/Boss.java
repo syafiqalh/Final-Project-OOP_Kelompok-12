@@ -111,11 +111,11 @@ public class Boss extends Enemy {
         if (!isAlive()) {
             return;
         }
-        if (currentPhase < 3 && getHp() < 122 && phase3Strategy != null) {
+        if (currentPhase < 3 && getHp() < getMaxHP() * 0.35f && phase3Strategy != null) {
             setPhaseStrategy(phase3Strategy);
             setSpeed(75f);
             currentPhase = 3;
-        } else if (currentPhase == 1 && getHp() <= 244 && phase2Strategy != null) {
+        } else if (currentPhase == 1 && getHp() < getMaxHP() * 0.70f && phase2Strategy != null) {
             setPhaseStrategy(phase2Strategy);
             setSpeed(55f);
             currentPhase = 2;
