@@ -4,20 +4,26 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.kelompok12.frontend.MainMenu.MainMenuScreen;
 import com.kelompok12.frontend.core.GameViewport;
+import com.kelompok12.frontend.leaderboard.ScoreEntry;
+import com.kelompok12.frontend.leaderboard.ScoreboardFacade;
 import com.kelompok12.frontend.systems.StageFacade;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Main extends ApplicationAdapter {
     private StageFacade stage;
     private MainMenuScreen mainMenuScreen;
     private boolean inMenu = true;
+    private ScoreboardFacade scoreboard;
 
     @Override
     public void create() {
+        scoreboard = new ScoreboardFacade("http://localhost:8080");
         mainMenuScreen = new MainMenuScreen(
             this,
             this::startOrResumeGame,
-            () -> System.out.println("TOP 5 LEADERBOARD clicked"),
-            () -> Gdx.app.exit()
+            this::openLeaderboard
         );
         Gdx.input.setInputProcessor(mainMenuScreen.getStage());
         GameViewport.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -32,6 +38,22 @@ public class Main extends ApplicationAdapter {
         inMenu = false;
         Gdx.input.setInputProcessor(null);
         GameViewport.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    }
+
+    private void openLeaderboard() {
+        mainMenuScreen.showLeaderboardLoading();
+        scoreboard.fetchTop5Entries(
+            entries -> {
+                List<String> lines = new ArrayList<>();
+                int rank = 1;
+                for (ScoreEntry e : entries) {
+                    lines.add(rank + ". " + e.getPlayerName() + " - " + e.getScore() + " pts (Wave " + e.getWaveReached() + ")");
+                    rank++;
+                }
+                mainMenuScreen.setLeaderboardEntries(lines);
+            },
+            err -> mainMenuScreen.setLeaderboardEntries(List.of(err))
+        );
     }
 
     private void openMainMenuFromPause() {
