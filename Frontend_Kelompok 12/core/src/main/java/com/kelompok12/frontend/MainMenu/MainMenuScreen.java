@@ -21,8 +21,6 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.kelompok12.frontend.Main;
 import com.kelompok12.frontend.core.GameViewport;
 import com.kelompok12.frontend.systems.AudioManager;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.utils.Scaling;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,8 +40,6 @@ public class MainMenuScreen implements Screen {
     private SpriteBatch menuBatch;
     private final SpriteBatch batch = new SpriteBatch();
     private final MenuBackground bg;
-    private final Texture titleTexture;
-
 
     public Stage getStage() {
         return stage;
@@ -130,12 +126,7 @@ public class MainMenuScreen implements Screen {
                 }
             }
         });
-        titleTexture = new Texture(Gdx.files.internal("game_title.png"));
-        titleTexture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-        Image titleImage = new Image(titleTexture);
-        titleImage.setScaling(Scaling.fit);
-        table.add(titleImage).padBottom(24).width(420).height(110);
-        table.row();
+
         table.add(playButton).padBottom(20).width(240).height(50);
         table.row();
         table.add(leaderboardButton).padBottom(20).width(240).height(50);
@@ -282,8 +273,5 @@ public class MainMenuScreen implements Screen {
         if (menuBatch != null) {
             menuBatch.dispose();
         }
-        buttonTexture.dispose();
-        buttonHoverTexture.dispose();
-        titleTexture.dispose();
     }
 }

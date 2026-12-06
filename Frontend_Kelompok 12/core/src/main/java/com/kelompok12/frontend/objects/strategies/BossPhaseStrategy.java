@@ -2,6 +2,7 @@ package com.kelompok12.frontend.objects.strategies;
 
 import com.kelompok12.frontend.objects.entities.Boss;
 import com.kelompok12.frontend.objects.entities.Player;
+import com.kelompok12.frontend.systems.AudioManager;
 
 public interface BossPhaseStrategy {
     float FRAME_DURATION = 1f / 12f;
@@ -66,6 +67,7 @@ public interface BossPhaseStrategy {
             boss.setAttacking(true);
             boss.setAttackTimer(0f);
             boss.setHitRegistered(false);
+            AudioManager.getInstance().playSfx("boss_attack");
         }
 
         boss.setAttackTimer(boss.getAttackTimer() + delta);

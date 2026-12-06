@@ -7,6 +7,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.kelompok12.frontend.objects.GameObject;
 import com.kelompok12.frontend.objects.strategies.ShootingStrategy;
 import com.kelompok12.frontend.objects.strategies.SingleShotStrategy;
+import com.kelompok12.frontend.systems.AudioManager;
 import com.kelompok12.frontend.systems.AssetManager;
 import com.kelompok12.frontend.systems.ProjectileManager;
 import com.kelompok12.frontend.upgrades.UpgradeType;
@@ -119,6 +120,7 @@ public class Player extends GameObject {
         dashTimer = dashDuration;
         dashCooldownTimer = dashCooldown;
         rammedEnemies.clear();
+        AudioManager.getInstance().playSfx("dash");
     }
 
     public boolean ram(Enemy enemy) {

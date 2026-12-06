@@ -127,6 +127,11 @@ public class StageFacade {
         AudioManager.getInstance().loadSfx("level_up", "level_up.mp3");
         AudioManager.getInstance().loadSfx("enemy_melee", "enemy_melee.mp3");
         AudioManager.getInstance().loadSfx("enemy_ranged", "enemy_ranged.mp3");
+        audio.loadSfx("dash", "dash.mp3");
+        audio.loadSfx("boss_attack", "boss_attack.mp3");
+        audio.loadSfx("boss_phase", "boss_phase.mp3");
+        audio.loadSfx("victory", "victory.mp3");
+        audio.loadSfx("game_over", "game_over.mp3");
         audio.playBgm("backsound");
     }
 
@@ -236,18 +241,22 @@ public class StageFacade {
     }
 
     public void triggerVictory() {
-        AudioManager.getInstance().stopBgm();
+        AudioManager audio = AudioManager.getInstance();
+        audio.stopBgm();
+        audio.playSfx("victory");
         changeState(victoryState);
     }
 
     public void triggerGameOver(String reason) {
-        AudioManager.getInstance().stopBgm();
+        AudioManager audio = AudioManager.getInstance();
+        audio.stopBgm();
+        audio.playSfx("game_over");
         gameOverState.setReason(reason);
         changeState(gameOverState);
     }
 
     public boolean gameOver() {
-        return isBossDefeated() || !player.isAlive();
+        return isBossDefeated() || isPlayerDead() || isTimeUp();
     }
 
     /** Satu langkah game loop: timer/wave, input, proyektil, update entitas, tabrakan, cleanup. */
