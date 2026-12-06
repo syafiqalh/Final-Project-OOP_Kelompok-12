@@ -23,7 +23,7 @@ public class WaveDirector {
 
     // Wave scaling: Buzzer HP, speed, damage
     private int[] buzzerHp = {40, 60, 120, 360, 720};
-    private float[] buzzerSpeed = {11f, 12f, 15f, 18f, 18f};
+    private float[] buzzerSpeed = {110f, 125f, 150f, 180f, 180f};
     private int[] buzzerDamage = {10, 15, 25, 40, 60};
 
     // Wave scaling: Satgas HP, bullet, range
