@@ -16,7 +16,7 @@ public class VacuumCommand implements Command {
 
     @Override
     public void execute(Player player, ProjectileManager projectileManager) {
-        if (player == null || entities == null) {
+        if (player == null || !player.isActive() || entities == null || !player.triggerVacuum()) {
             return;
         }
 

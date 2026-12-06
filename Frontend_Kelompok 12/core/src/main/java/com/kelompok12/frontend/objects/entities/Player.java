@@ -36,6 +36,9 @@ public class Player extends GameObject {
     private float dashSpeedMultiplier = 4f; // 200 * 4 = 800 px/s -> 120 px dalam 0.15s
     private boolean isDashing = false;
 
+    private float vacuumCooldown = 10f;
+    private float vacuumCooldownTimer = 0f;
+
     private List<UpgradeType> unlockedUpgrades = new ArrayList<>();
     private float regenInterval = 2f;
     private float regenTimer = 0f;
@@ -55,6 +58,9 @@ public class Player extends GameObject {
         }
         if (dashCooldownTimer > 0f) {
             dashCooldownTimer -= delta;
+        }
+        if (vacuumCooldownTimer > 0f) {
+            vacuumCooldownTimer = Math.max(0f, vacuumCooldownTimer - delta);
         }
         if (isDashing) {
             move(lastX * delta, lastY * delta, dashSpeedMultiplier);
@@ -218,6 +224,17 @@ public class Player extends GameObject {
     public void setShootCooldown(float shootCooldown) { this.shootCooldown = Math.max(0.05f, shootCooldown); }
     public boolean isDashing() { return isDashing; }
     public float getDashCooldownTimer() { return dashCooldownTimer; }
+
+    //  EXP vacuum only if unlocked and off cooldown (starts 10s cooldown)
+    public boolean triggerVacuum() {
+        if (!hasUpgrade(UpgradeType.VACUUM) || vacuumCooldownTimer > 0f) {
+            return false;
+        }
+        vacuumCooldownTimer = vacuumCooldown;
+        return true;
+    }
+
+    public float getVacuumCooldownTimer() { return vacuumCooldownTimer; }
 
     @Override
     public void setX(float x) {

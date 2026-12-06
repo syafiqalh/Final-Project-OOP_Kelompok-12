@@ -83,7 +83,7 @@ public class Main extends ApplicationAdapter {
             mainMenuScreen.render(delta);
         } else if (stage != null) {
             stage.update(delta);
-            if (stage.isBossDefeated()) {
+            if (stage.gameOver()) {
                 finishGameAndSubmitScore();
             } else {
                 stage.render(delta);
