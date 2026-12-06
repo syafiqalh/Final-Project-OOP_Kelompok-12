@@ -7,9 +7,12 @@ import com.kelompok12.frontend.projectiles.Projectile;
 import com.kelompok12.frontend.projectiles.ProjectileType;
 import com.kelompok12.frontend.upgrades.UpgradeType;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class CollisionReferee {
+    // untuk menyimpan efek lingkaran AOE sementara: {x, y, sisaWaktu}
+    public static final List<float[]> aoeEffects = new ArrayList<>();
     private List<GameObject> entities;
 
     public void resolveCollisions(List<GameObject> entities) {
@@ -85,8 +88,44 @@ public class CollisionReferee {
         if (projectile.getHitbox().overlaps(enemy.getHitbox())) {
             int damage = projectile.getDamage();
             projectile.destroy();
-            enemy.takeDamage(damage);
-            if (!enemy.isAlive()) entities.add(EntityFactory.createExp(enemy.getX()+15, enemy.getY()+15, 5));
+
+            // mengecek apakah player sudah punya upgrade AOE
+            boolean hasAoe = false;
+            for (int i = 0; i < entities.size(); i++) {
+                GameObject obj = entities.get(i);
+                if (obj instanceof Player p && p.hasUpgrade(UpgradeType.AOE_BULLET)) {
+                    hasAoe = true;
+                    break;
+                }
+            }
+
+            if (hasAoe) {
+                float centerX = projectile.getX() + projectile.getWidth() / 2f;
+                float centerY = projectile.getY() + projectile.getHeight() / 2f;
+                float aoeRadius = 80f;
+                aoeEffects.add(new float[]{centerX, centerY, 0.2f});
+
+                int size = entities.size();
+                for (int i = 0; i < size; i++) {
+                    GameObject obj = entities.get(i);
+                    if (obj instanceof Enemy target && target.isActive() && target.isAlive()) {
+                        float targetX = target.getX() + target.getWidth() / 2f;
+                        float targetY = target.getY() + target.getHeight() / 2f;
+                        float dist = (float) Math.hypot(targetX - centerX, targetY - centerY);
+
+                        if (dist <= aoeRadius) {
+                            target.takeDamage(damage);
+                            if (!target.isAlive()) {
+                                entities.add(EntityFactory.createExp(target.getX() + 15, target.getY() + 15, 5));
+                            }
+                        }
+                    }
+                }
+            } else {
+                enemy.takeDamage(damage);
+                if (!enemy.isAlive()) entities.add(EntityFactory.createExp(enemy.getX()+15, enemy.getY()+15, 5));
+            }
+
             System.out.println("enemy ditembak");
             AudioManager.getInstance().playSfx("hit");
 

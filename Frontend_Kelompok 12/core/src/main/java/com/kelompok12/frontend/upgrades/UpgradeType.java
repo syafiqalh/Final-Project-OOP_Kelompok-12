@@ -13,7 +13,8 @@ public enum UpgradeType {
     MAX_HP_UP("Max HP", "+20 Max HP & heal", false, 1),
     MULTI_SHOT("Multishot", "Extra projectile", false, 4),
     REGENERATION("Regeneration", "regenerate health", true, 3),
-    RAM_DASH("Ram Dash", "cure enemies with your dash", true, 5);
+    RAM_DASH("Ram Dash", "cure enemies with your dash", true, 5),
+    AOE_BULLET("AOE Bullet", "bullet deals area damage", true, 2);
 
     private final String displayName;
     private final String description;
@@ -74,6 +75,9 @@ public enum UpgradeType {
             case RAM_DASH:
                 // Dash enemy damage runs in CollisionReferee.handlePlayerEnemyCollision() once unlocked
                 break;
+            case AOE_BULLET:
+                // Efek AOE dicek di CollisionReferee saat peluru mengenai musuh
+                break;
         }
 
         // Save unique upgrades on player so they cannot appear again
@@ -94,8 +98,15 @@ public enum UpgradeType {
             available.add(option);
         }
 
+        List<UpgradeType> result = new ArrayList<>();
+        // pastikan AOE_BULLET selalu muncul selama belum diambil
+        if (available.remove(AOE_BULLET) && count > 0) {
+            result.add(AOE_BULLET);
+        }
+
         Collections.shuffle(available);
-        int limit = Math.max(0, Math.min(count, available.size()));
-        return new ArrayList<>(available.subList(0, limit));
+        int sisa = Math.max(0, Math.min(count - result.size(), available.size()));
+        result.addAll(available.subList(0, sisa));
+        return result;
     }
 }

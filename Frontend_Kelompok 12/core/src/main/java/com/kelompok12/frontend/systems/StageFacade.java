@@ -2,6 +2,7 @@ package com.kelompok12.frontend.systems;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
@@ -147,6 +148,21 @@ public class StageFacade {
             }
         }
         shapeRenderer.end();
+
+        // gambar lingkaran tanda area AOE
+        if (!CollisionReferee.aoeEffects.isEmpty()) {
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+            shapeRenderer.setColor(Color.YELLOW);
+            for (int i = CollisionReferee.aoeEffects.size() - 1; i >= 0; i--) {
+                float[] fx = CollisionReferee.aoeEffects.get(i);
+                shapeRenderer.circle(fx[0], fx[1], 80f);
+                fx[2] -= delta;
+                if (fx[2] <= 0f) {
+                    CollisionReferee.aoeEffects.remove(i);
+                }
+            }
+            shapeRenderer.end();
+        }
 
         gameHUD.render(delta);
         currentState.renderOverlay(GameViewport.WORLD_WIDTH, GameViewport.WORLD_HEIGHT);
