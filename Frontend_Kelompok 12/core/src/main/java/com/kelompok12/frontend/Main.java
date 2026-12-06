@@ -34,12 +34,10 @@ public class Main extends ApplicationAdapter {
     }
 
     private void startOrResumeGame() {
-        if (stage == null) {
-            stage = new StageFacade(this::openMainMenuFromPause);
-        } else {
-            stage.changeState(stage.getWaveRunningState());
-            stage.resumeAudio();
+        if (stage != null) {
+            stage.dispose();
         }
+        stage = new StageFacade(this::openMainMenuFromPause);
         inMenu = false;
         Gdx.input.setInputProcessor(null);
         GameViewport.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());

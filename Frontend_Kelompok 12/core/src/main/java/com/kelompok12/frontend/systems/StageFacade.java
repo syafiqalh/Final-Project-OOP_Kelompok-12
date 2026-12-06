@@ -111,6 +111,7 @@ public class StageFacade {
         AudioManager.getInstance().loadSfx("level_up", "level_up.mp3");
         AudioManager.getInstance().loadSfx("enemy_melee", "enemy_melee.mp3");
         AudioManager.getInstance().loadSfx("enemy_ranged", "enemy_ranged.mp3");
+        AudioManager.getInstance().playSfx("dash");
         audio.playBgm("backsound");
     }
 
