@@ -102,7 +102,7 @@ public class StageFacade {
     private void initAudio() {
         AudioManager audio = AudioManager.getInstance();
         audio.loadBgm("backsound", "backsound.mp3");
-        audio.loadBgm("boss_bgm", "oke gas oke gas.mp3");
+        audio.loadBgm("boss_bgm", "Street_Boss_Fight.mp3");
         audio.loadSfx("shoot", "player_shoot.mp3");
         audio.loadSfx("hit", "enemy_hit.mp3");
         AudioManager.getInstance().loadSfx("exp_pickup", "exp_pickup.mp3");

@@ -7,6 +7,8 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
@@ -14,9 +16,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.kelompok12.frontend.Main;
 import com.kelompok12.frontend.core.GameViewport;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainMenuScreen implements Screen {
     private final Main game;
@@ -27,6 +33,10 @@ public class MainMenuScreen implements Screen {
     private final Runnable onPlayClicked;
     private final Runnable onLeaderboardClicked;
     private final Runnable onExitClicked;
+    private boolean showingLeaderboard = false;
+    private List<String> leaderboardLines = new ArrayList<>();
+    private ShapeRenderer menuShapeRenderer;
+    private SpriteBatch menuBatch;
 
     public Stage getStage() {
         return stage;
@@ -121,6 +131,80 @@ public class MainMenuScreen implements Screen {
         table.center();
     }
 
+    private void initOverlayRenderers() {
+        if (menuShapeRenderer == null) {
+            menuShapeRenderer = new ShapeRenderer();
+        }
+        if (menuBatch == null) {
+            menuBatch = new SpriteBatch();
+        }
+    }
+
+    private void renderLeaderboardOverlay() {
+        initOverlayRenderers();
+        stage.getViewport().apply();
+
+        float w = stage.getViewport().getWorldWidth();
+        float h = stage.getViewport().getWorldHeight();
+        float panelW = 420f;
+        float panelH = 260f;
+        float panelX = (w - panelW) / 2f;
+        float panelY = (h - panelH) / 2f;
+
+        menuShapeRenderer.setProjectionMatrix(stage.getCamera().combined);
+        menuBatch.setProjectionMatrix(stage.getCamera().combined);
+
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+
+        menuShapeRenderer.begin(ShapeRenderer.ShapeType.Filled);
+        menuShapeRenderer.setColor(0f, 0f, 0f, 0.7f);
+        menuShapeRenderer.rect(0f, 0f, w, h);
+
+        menuShapeRenderer.setColor(0.18f, 0.20f, 0.28f, 1f);
+        menuShapeRenderer.rect(panelX, panelY, panelW, panelH);
+        menuShapeRenderer.end();
+
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+
+        BitmapFont font = skin.getFont("default");
+        menuBatch.begin();
+        font.setColor(Color.GOLD);
+        font.draw(menuBatch, "TOP 5 LEADERBOARD", panelX, panelY + panelH - 20f, panelW, Align.center, false);
+
+        font.setColor(Color.WHITE);
+        float lineY = panelY + panelH - 60f;
+        for (String line : leaderboardLines) {
+            font.draw(menuBatch, line, panelX + 20f, lineY, panelW - 40f, Align.left, true);
+            lineY -= 28f;
+        }
+
+        font.setColor(Color.LIGHT_GRAY);
+        font.draw(menuBatch, "[Tekan ESC untuk menutup]", panelX, panelY + 24f, panelW, Align.center, false);
+        font.setColor(Color.WHITE);
+        menuBatch.end();
+    }
+
+    public void showLeaderboardLoading() {
+        showingLeaderboard = true;
+        leaderboardLines.clear();
+        leaderboardLines.add("Memuat Top 5...");
+    }
+
+    public void setLeaderboardEntries(List<String> lines) {
+        showingLeaderboard = true;
+        leaderboardLines.clear();
+        if (lines == null || lines.isEmpty()) {
+            leaderboardLines.add("Belum ada data skor.");
+        } else {
+            leaderboardLines.addAll(lines);
+        }
+    }
+
+    public void hideLeaderboard() {
+        showingLeaderboard = false;
+    }
+
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
@@ -133,6 +217,12 @@ public class MainMenuScreen implements Screen {
 
         stage.act(Math.min(delta, 1 / 30f));
         stage.draw();
+        if (showingLeaderboard) {
+            renderLeaderboardOverlay();
+            if (Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.ESCAPE)) {
+                hideLeaderboard();
+            }
+        }
     }
 
     @Override
@@ -155,5 +245,11 @@ public class MainMenuScreen implements Screen {
         skin.dispose();
         buttonTexture.dispose();
         buttonHoverTexture.dispose();
+        if (menuShapeRenderer != null) {
+            menuShapeRenderer.dispose();
+        }
+        if (menuBatch != null) {
+            menuBatch.dispose();
+        }
     }
 }
