@@ -19,6 +19,18 @@ public class WaveRunningState implements GameState {
         }
 
         stage.runSimulation(delta);
+        if (stage.isBossDefeated()) {
+            stage.triggerVictory();
+            return;
+        }
+        if (stage.isPlayerDead()) {
+            stage.triggerGameOver("HP kamu habis!");
+            return;
+        }
+        if (stage.isTimeUp()) {
+            stage.triggerGameOver("Waktu 5 menit habis! Boss belum dikalahkan.");
+            return;
+        }
 
         if (stage.tryLevelUp()) {
             stage.changeState(stage.getLevelUpState());

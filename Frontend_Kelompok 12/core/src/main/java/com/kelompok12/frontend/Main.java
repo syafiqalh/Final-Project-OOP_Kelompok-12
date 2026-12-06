@@ -35,7 +35,12 @@ public class Main extends ApplicationAdapter {
 
     private void startOrResumeGame() {
         if (stage == null) {
-            stage = new StageFacade(this::openMainMenuFromPause);
+            stage = new StageFacade(
+                this::openMainMenuFromPause,
+                this::restartGame,
+                this::finishGameAndSubmitScore,
+                this::exitToMenuAndReset
+            );
         } else {
             stage.changeState(stage.getWaveRunningState());
             stage.resumeAudio();
@@ -74,6 +79,23 @@ public class Main extends ApplicationAdapter {
             mainMenuScreen.resize(width, height);
         }
     }
+    private void restartGame() {
+        if (stage != null) {
+            stage.dispose();
+            stage = null;
+        }
+        startOrResumeGame();
+    }
+
+    private void exitToMenuAndReset() {
+        if (stage != null) {
+            stage.dispose();
+            stage = null;
+        }
+        inMenu = true;
+        mainMenuScreen.show();
+        GameViewport.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    }
 
     @Override
     public void render() {
@@ -83,9 +105,7 @@ public class Main extends ApplicationAdapter {
             mainMenuScreen.render(delta);
         } else if (stage != null) {
             stage.update(delta);
-            if (stage.gameOver()) {
-                finishGameAndSubmitScore();
-            } else {
+            if (stage != null && !inMenu) {
                 stage.render(delta);
             }
         }
