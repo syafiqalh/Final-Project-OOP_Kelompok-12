@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.kelompok12.frontend.Main;
 import com.kelompok12.frontend.core.GameViewport;
+import com.kelompok12.frontend.systems.AudioManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,6 +38,8 @@ public class MainMenuScreen implements Screen {
     private List<String> leaderboardLines = new ArrayList<>();
     private ShapeRenderer menuShapeRenderer;
     private SpriteBatch menuBatch;
+    private final SpriteBatch batch = new SpriteBatch();
+    private final MenuBackground bg;
 
     public Stage getStage() {
         return stage;
@@ -64,6 +67,8 @@ public class MainMenuScreen implements Screen {
             GameViewport.WORLD_WIDTH,
             GameViewport.WORLD_HEIGHT
         ));
+
+        bg = new MenuBackground();
 
         skin = new Skin();
         skin.add("default", new BitmapFont());
@@ -208,14 +213,29 @@ public class MainMenuScreen implements Screen {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
+        AudioManager audio = AudioManager.getInstance();
+        audio.loadBgm("menu_bgm", "MainMenu.mp3");
+        audio.playBgm("menu_bgm");
     }
 
     @Override
     public void render(float delta) {
-        Gdx.gl.glClearColor(0.12f, 0.12f, 0.18f, 1);
+        Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        stage.act(Math.min(delta, 1 / 30f));
+        initOverlayRenderers();
+        stage.getViewport().apply();
+        menuBatch.setProjectionMatrix(stage.getCamera().combined);
+
+        float d = Math.min(delta, 1 / 30f);
+        bg.update(d);
+        menuBatch.begin();
+        bg.render(menuBatch,
+            stage.getViewport().getWorldWidth(),
+            stage.getViewport().getWorldHeight());
+        menuBatch.end();
+
+        stage.act(d);
         stage.draw();
         if (showingLeaderboard) {
             renderLeaderboardOverlay();
@@ -243,6 +263,8 @@ public class MainMenuScreen implements Screen {
     public void dispose() {
         stage.dispose();
         skin.dispose();
+        bg.dispose();
+        batch.dispose();
         buttonTexture.dispose();
         buttonHoverTexture.dispose();
         if (menuShapeRenderer != null) {

@@ -33,6 +33,7 @@ public class ScoreboardFacade {
             .newRequest()
             .method(Net.HttpMethods.POST)
             .url(baseUrl + "/api/leaderboard")
+            .timeout(10000)
             .header("Content-Type", "application/json")
             .content(entry.toJson())
             .build();

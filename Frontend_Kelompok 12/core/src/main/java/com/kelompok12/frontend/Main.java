@@ -6,12 +6,16 @@ import com.kelompok12.frontend.MainMenu.MainMenuScreen;
 import com.kelompok12.frontend.core.GameViewport;
 import com.kelompok12.frontend.leaderboard.ScoreEntry;
 import com.kelompok12.frontend.leaderboard.ScoreboardFacade;
+import com.kelompok12.frontend.systems.AudioManager;
 import com.kelompok12.frontend.systems.StageFacade;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class Main extends ApplicationAdapter {
+    private static final String PLAYER_NAME = "Orang ganteng";
+    private static final float MAX_SCORE_TIME_SECONDS = 300f;
+
     private StageFacade stage;
     private MainMenuScreen mainMenuScreen;
     private boolean inMenu = true;
@@ -25,7 +29,7 @@ public class Main extends ApplicationAdapter {
             this::startOrResumeGame,
             this::openLeaderboard
         );
-        Gdx.input.setInputProcessor(mainMenuScreen.getStage());
+        mainMenuScreen.show();
         GameViewport.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
@@ -34,6 +38,7 @@ public class Main extends ApplicationAdapter {
             stage = new StageFacade(this::openMainMenuFromPause);
         } else {
             stage.changeState(stage.getWaveRunningState());
+            stage.resumeAudio();
         }
         inMenu = false;
         Gdx.input.setInputProcessor(null);
@@ -58,7 +63,7 @@ public class Main extends ApplicationAdapter {
 
     private void openMainMenuFromPause() {
         inMenu = true;
-        Gdx.input.setInputProcessor(mainMenuScreen.getStage());
+        mainMenuScreen.show();
         GameViewport.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
@@ -78,8 +83,46 @@ public class Main extends ApplicationAdapter {
             mainMenuScreen.render(delta);
         } else if (stage != null) {
             stage.update(delta);
-            stage.render(delta);
+            if (stage.isBossDefeated()) {
+                finishGameAndSubmitScore();
+            } else {
+                stage.render(delta);
+            }
         }
+    }
+
+    private void finishGameAndSubmitScore() {
+        StageFacade completedStage = stage;
+        if (completedStage == null) {
+            return;
+        }
+
+        float timeRemaining = Math.max(
+            0f,
+            Math.min(MAX_SCORE_TIME_SECONDS, completedStage.getTimeRemaining())
+        );
+        ScoreEntry finalScore = new ScoreEntry(
+            PLAYER_NAME,
+            completedStage.getScore(),
+            completedStage.getCurrentWave(),
+            timeRemaining
+        );
+
+        completedStage.dispose();
+        stage = null;
+        inMenu = true;
+        mainMenuScreen.show();
+        mainMenuScreen.showLeaderboardLoading();
+
+        scoreboard.submitScore(finalScore, success -> {
+            if (success) {
+                openLeaderboard();
+            } else {
+                mainMenuScreen.setLeaderboardEntries(
+                    List.of("Skor gagal disimpan ke backend.")
+                );
+            }
+        });
     }
 
     @Override
@@ -90,5 +133,6 @@ public class Main extends ApplicationAdapter {
         if (mainMenuScreen != null) {
             mainMenuScreen.dispose();
         }
+        AudioManager.getInstance().dispose();
     }
 }
