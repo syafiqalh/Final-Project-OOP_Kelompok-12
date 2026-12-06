@@ -6,6 +6,7 @@ import com.kelompok12.frontend.MainMenu.MainMenuScreen;
 import com.kelompok12.frontend.core.GameViewport;
 import com.kelompok12.frontend.leaderboard.ScoreEntry;
 import com.kelompok12.frontend.leaderboard.ScoreboardFacade;
+import com.kelompok12.frontend.systems.AudioManager;
 import com.kelompok12.frontend.systems.StageFacade;
 
 import java.util.ArrayList;
@@ -28,7 +29,7 @@ public class Main extends ApplicationAdapter {
             this::startOrResumeGame,
             this::openLeaderboard
         );
-        Gdx.input.setInputProcessor(mainMenuScreen.getStage());
+        mainMenuScreen.show();
         GameViewport.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
@@ -37,6 +38,7 @@ public class Main extends ApplicationAdapter {
             stage = new StageFacade(this::openMainMenuFromPause);
         } else {
             stage.changeState(stage.getWaveRunningState());
+            stage.resumeAudio();
         }
         inMenu = false;
         Gdx.input.setInputProcessor(null);
@@ -61,7 +63,7 @@ public class Main extends ApplicationAdapter {
 
     private void openMainMenuFromPause() {
         inMenu = true;
-        Gdx.input.setInputProcessor(mainMenuScreen.getStage());
+        mainMenuScreen.show();
         GameViewport.resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
@@ -109,7 +111,7 @@ public class Main extends ApplicationAdapter {
         completedStage.dispose();
         stage = null;
         inMenu = true;
-        Gdx.input.setInputProcessor(mainMenuScreen.getStage());
+        mainMenuScreen.show();
         mainMenuScreen.showLeaderboardLoading();
 
         scoreboard.submitScore(finalScore, success -> {
@@ -131,5 +133,6 @@ public class Main extends ApplicationAdapter {
         if (mainMenuScreen != null) {
             mainMenuScreen.dispose();
         }
+        AudioManager.getInstance().dispose();
     }
 }

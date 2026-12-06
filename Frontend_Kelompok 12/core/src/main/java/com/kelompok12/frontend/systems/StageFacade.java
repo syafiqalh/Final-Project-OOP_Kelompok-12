@@ -177,6 +177,17 @@ public class StageFacade {
     public int getCurrentWave() { return waveDirector.getCurrentWave(); }
     public float getTimeRemaining() { return waveDirector.getTimeRemaining(); }
 
+    public void resumeAudio() {
+        AudioManager audio = AudioManager.getInstance();
+        if (waveDirector.isTimeUp()) {
+            audio.stopBgm();
+            return;
+        }
+
+        Boss boss = waveDirector.getActiveBoss();
+        audio.playBgm(boss != null && boss.isAlive() ? "boss_bgm" : "backsound");
+    }
+
     public boolean isBossDefeated() {
         Boss boss = waveDirector.getActiveBoss();
         return boss != null && !boss.isAlive();
