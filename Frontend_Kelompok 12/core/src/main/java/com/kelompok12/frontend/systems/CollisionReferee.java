@@ -103,7 +103,7 @@ public class CollisionReferee {
                 float centerX = projectile.getX() + projectile.getWidth() / 2f;
                 float centerY = projectile.getY() + projectile.getHeight() / 2f;
                 float aoeRadius = 80f;
-                aoeEffects.add(new float[]{centerX, centerY, 0.2f});
+                aoeEffects.add(new float[]{centerX, centerY, 0.1f});
 
                 int size = entities.size();
                 for (int i = 0; i < size; i++) {
@@ -156,6 +156,7 @@ public class CollisionReferee {
             player.takeDamage(damage);
 
             System.out.println("Player terkena peluru musuh. HP: " + player.getHp());
+            AudioManager.getInstance().playSfx("hit");
 
             projectile.onCollision(player);
             player.onCollision(projectile);
@@ -176,6 +177,7 @@ public class CollisionReferee {
             player.takeDamage(damage);
 
             System.out.println("Player terkena peluru musuh. HP: " + player.getHp());
+            AudioManager.getInstance().playSfx("hit");
 
             projectile.onCollision(player);
             player.onCollision(projectile);
@@ -196,6 +198,7 @@ public class CollisionReferee {
             player.takeDamage(damage);
 
             System.out.println("Player terkena peluru musuh. HP: " + player.getHp());
+            AudioManager.getInstance().playSfx("hit");
 
             projectile.onCollision(player);
             player.onCollision(projectile);

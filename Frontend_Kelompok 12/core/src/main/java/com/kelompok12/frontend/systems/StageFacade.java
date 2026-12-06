@@ -14,6 +14,7 @@ import com.kelompok12.frontend.objects.GameObject;
 import com.kelompok12.frontend.objects.entities.Boss;
 import com.kelompok12.frontend.objects.entities.Enemy;
 import com.kelompok12.frontend.objects.entities.Player;
+import com.kelompok12.frontend.objects.strategies.MultiShotStrategy;
 import com.kelompok12.frontend.observers.EventBus;
 import com.kelompok12.frontend.projectiles.Projectile;
 import com.kelompok12.frontend.states.GameState;
@@ -207,6 +208,10 @@ public class StageFacade {
     public boolean isBossDefeated() {
         Boss boss = waveDirector.getActiveBoss();
         return boss != null && !boss.isAlive();
+    }
+
+    public boolean gameOver() {
+        return isBossDefeated() || !player.isAlive();
     }
 
     /** Satu langkah game loop: timer/wave, input, proyektil, update entitas, tabrakan, cleanup. */
