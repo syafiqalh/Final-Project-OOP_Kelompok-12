@@ -23,7 +23,7 @@ public class Main extends ApplicationAdapter {
 
     @Override
     public void create() {
-        scoreboard = new ScoreboardFacade("http://localhost:8080");
+        scoreboard = new ScoreboardFacade("https://finpro12.up.railway.app");
         mainMenuScreen = new MainMenuScreen(
             this,
             this::startOrResumeGame,
